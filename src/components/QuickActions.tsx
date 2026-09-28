@@ -1,0 +1,112 @@
+import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import React from "react";
+
+const styles = StyleSheet.create({
+    quickActions: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+
+    quickAction: {
+        alignItems: 'center',
+        width: '23%',
+    },
+
+    quickActionIcon: {
+        width: 55,
+        height: 55,
+        borderRadius: 18,
+        backgroundColor: '#FFFFFF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 8,
+    },
+
+    quickActionIconText: {
+        fontSize: 22,
+        color: '#17191C',
+        fontWeight: '500',
+    },
+
+    quickActionLabel: {
+        fontSize: 12,
+        color: '#555B64',
+        textAlign: 'center',
+    },
+
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#17191C',
+        marginBottom: 13,
+    },
+
+    section: {
+        marginBottom: 25,
+    },
+});
+
+type QuickActionProps = {
+    icon: string;
+    label: string;
+    onPress: () => void;
+};
+
+const QuickAction = ({
+    icon,
+    label,
+    onPress,
+}: QuickActionProps) => {
+    return (
+        <TouchableOpacity
+            style={styles.quickAction}
+            onPress={onPress}
+        >
+            <View style={styles.quickActionIcon}>
+                <Text style={styles.quickActionIconText}>
+                    {icon}
+                </Text>
+            </View>
+
+            <Text style={styles.quickActionLabel}>
+                {label}
+            </Text>
+        </TouchableOpacity>
+    );
+};
+
+export default function QuickActions() {
+    return (
+        <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+                Quick Access
+            </Text>
+
+            <View style={styles.quickActions}>
+                <QuickAction
+                    icon="+"
+                    label="Add"
+                    onPress={() => {}}
+                />
+
+                <QuickAction
+                    icon="↗"
+                    label="Transfer"
+                    onPress={() => {}}
+                />
+
+                <QuickAction
+                    icon="▥"
+                    label="Analytics"
+                    onPress={() => {}}
+                />
+
+                <QuickAction
+                    icon="✦"
+                    label="AI Insight"
+                    onPress={() => {}}
+                />
+            </View>
+        </View>
+    );
+}

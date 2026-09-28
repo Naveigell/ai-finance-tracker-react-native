@@ -1,0 +1,64 @@
+import { db } from './database';
+
+export const initializeDatabase = async () => {
+
+    if (__DEV__) {
+        await db.execute('DROP TABLE IF EXISTS transactions;');
+        await db.execute('DROP TABLE IF EXISTS categories;');
+        await db.execute('DROP TABLE IF EXISTS category_types;');
+    }
+
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS category_types (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL
+        )
+    `);
+
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS categories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category_type_id INTEGER,
+            name TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+    `);
+
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category_id INTEGER,
+            predicted_category_id INTEGER,
+            description TEXT NOT NULL,
+            amount REAL NOT NULL,
+            prediction_confidence REAL,
+            prediction_source TEXT DEFAULT 'manual',
+            transaction_date TEXT NOT NULL,
+            note TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            
+            FOREIGN KEY (category_id)
+            REFERENCES categories(id),
+            FOREIGN KEY (predicted_category_id)
+            REFERENCES categories(id)
+        );
+    `);
+
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS ml_models (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            model_name TEXT NOT NULL,
+            model_type TEXT NOT NULL,
+            version TEXT NOT NULL,
+            model_path TEXT,
+            vectorizer_path TEXT,
+            accuracy REAL,
+            macro_f1 REAL,
+            trained_at TEXT,
+            is_active INTEGER DEFAULT 0
+        );
+    `);
+
+    console.log('Database initialized');
+};
