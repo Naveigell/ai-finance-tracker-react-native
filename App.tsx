@@ -9,6 +9,7 @@ import {useEffect, useState} from "react";
 import {initializeDatabase} from "./src/database/migrations.ts";
 import {seedCategories, seedTransactions} from "./src/database/seed.ts";
 import {linearSVCModel} from "./src/ml/LinearSVCModel";
+import EditTransactionScreen from "./src/screens/EditTransactionScreen.tsx";
 
 const Stack = createNativeStackNavigator();
 
@@ -26,6 +27,7 @@ function App() {
 }
 
 function AppContent() {
+    const insets = useSafeAreaInsets();
     const [isDbReady, setIsDbReady] = useState(false);
 
     useEffect(() => {
@@ -33,13 +35,13 @@ function AppContent() {
             try {
                 await initializeDatabase();
                 await seedCategories();
-                await seedTransactions();
+                // await seedTransactions();
 
                 console.log('Database ready');
                 
                 // Load ML model
-                await linearSVCModel.loadModel();
-                console.log('ML model loaded');
+                // await linearSVCModel.loadModel();
+                // console.log('ML model loaded');
                 
                 setIsDbReady(true);
             } catch (error) {
@@ -59,8 +61,6 @@ function AppContent() {
         );
     }
 
-    const insets = useSafeAreaInsets();
-
     return (
         <Stack.Navigator screenOptions={{
             headerShown: false,
@@ -68,6 +68,7 @@ function AppContent() {
         }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
+            <Stack.Screen name="EditTransaction" component={EditTransactionScreen} />
         </Stack.Navigator>
     );
 }

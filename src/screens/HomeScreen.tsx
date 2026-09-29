@@ -16,12 +16,14 @@ import AiInsightCard from "../components/AiInsightCard.tsx";
 import {Colors} from "../styles/colors.ts";
 import {db} from "../database/database.ts";
 import MonthlyBudget from "../components/MonthlyBudget.tsx";
-import {useFocusEffect} from "@react-navigation/native";
+import {useFocusEffect, useNavigation} from "@react-navigation/native";
 import Header from "../components/Header.tsx";
+import {CategoryType, CategoryTypeHelper} from "../enums/category_type.ts";
 
 const HomeScreen = () => {
   const [transactions, setTransactions] = useState<any[]>([]);
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
 
   useFocusEffect(
       useCallback(() => {
@@ -34,16 +36,44 @@ const HomeScreen = () => {
       const result = await db.execute(`
         SELECT
           t.id,
-          t.description as title,
-          c.name as category,
-          ct.name as category_type,
+          t.description,
           t.amount,
-          t.transaction_date
+          t.prediction_confidence,
+          t.prediction_source,
+          t.transaction_date,
+          t.note,
+
+          c.id AS category_id,
+          c.name AS category,
+
+          ct.id AS category_type_id,
+          ct.name AS category_type,
+
+          pc.id AS predicted_category_id,
+          pc.name AS predicted_category,
+
+          pct.id AS predicted_category_type_id,
+          pct.name AS predicted_category_type
+
         FROM transactions t
-        JOIN categories c ON t.category_id = c.id
-        JOIN category_types ct ON c.category_type_id = ct.id
-        ORDER BY t.transaction_date DESC, t.created_at DESC
-        LIMIT 10
+
+               JOIN categories c
+                    ON t.category_id = c.id
+
+               JOIN category_types ct
+                    ON c.category_type_id = ct.id
+
+               LEFT JOIN categories pc
+                         ON t.predicted_category_id = pc.id
+
+               LEFT JOIN category_types pct
+                         ON pc.category_type_id = pct.id
+
+        ORDER BY
+          t.transaction_date DESC,
+          t.created_at DESC
+
+          LIMIT 10
       `);
 
       // Mapping from English category names to Indonesian (API format)
@@ -116,7 +146,7 @@ const HomeScreen = () => {
           minute: '2-digit'
         });
 
-        const isIncome = row.category_type === 'pemasukan';
+        const isIncome = row.category_type === CategoryTypeHelper.label(CategoryType.INCOME);
         const amount = isIncome ? row.amount : -row.amount;
 
         // Map English category name to Indonesian for icon lookup
@@ -124,12 +154,17 @@ const HomeScreen = () => {
 
         return {
           id: row.id,
-          title: row.title,
+          title: row.description,
+          description: row.description,
           category: row.category,
           date: formattedDate,
           amount: amount,
           icon: categoryIcons[indonesianCategory] || '💳',
           iconBackground: categoryBackgrounds[indonesianCategory] || '#F3F4F6',
+
+          predictedCategoryId: row.predicted_category_id,
+          predictedCategoryTypeId: row.predicted_category_type_id,
+          predictionConfidence: row.prediction_confidence,
         };
       });
 
@@ -190,6 +225,9 @@ const HomeScreen = () => {
                   index !== transactions.length - 1 &&
                     styles.transactionBorder,
                 ]}
+                onPress={() => {
+                  navigation.navigate('EditTransaction', {transaction});
+                }}
               >
                 <View style={[styles.transactionIcon, {backgroundColor: transaction.iconBackground}]}>
                   <Text style={styles.transactionEmoji}>

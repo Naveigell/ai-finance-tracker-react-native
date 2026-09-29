@@ -1,0 +1,550 @@
+import React, {useEffect, useState} from 'react';
+import {
+  Alert,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Colors} from '../styles/colors';
+import {db} from '../database/database';
+import {replaceUnderscoreAndCapitalize} from "../helpers/strings.ts";
+import {CategoryTypeHelper} from "../enums/category_type.ts";
+
+interface Category {
+  id: number;
+  name: string;
+  type_name: string;
+}
+
+interface Transaction {
+  id: number;
+  description: string;
+  amount: number;
+  categoryId: number;
+  categoryTypeId: number;
+  category: string;
+  categoryType: string;
+  predictionSource: string | null;
+  transactionDate: string;
+  note: string | null;
+  predictedCategoryId: number | null;
+  predictedCategoryTypeId: number | null;
+  predictionConfidence: number | null;
+}
+
+const EditTransactionScreen = ({navigation, route}: any) => {
+  const transaction: Transaction = route.params.transaction;
+
+  console.log(transaction)
+
+  const insets = useSafeAreaInsets();
+
+  const [description, setDescription] = useState(
+    transaction.description,
+  );
+
+  const [amount, setAmount] = useState(
+    String(Math.abs(transaction.amount)),
+  );
+
+  const [note, setNote] = useState(
+    transaction.note || '',
+  );
+
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  const [selectedCategory, setSelectedCategory] =
+    useState<number|null>(transaction.predictedCategoryId);
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+      try {
+          const result = await db.execute(
+              `
+                  SELECT
+                      c.id,
+                      c.name as name,
+                      ct.name as type_name
+                  FROM categories c
+                  INNER JOIN category_types ct ON c.category_type_id = ct.id
+--                   WHERE c.category_type_id = ?
+                  ORDER BY c.name
+              `,
+              [transaction.categoryTypeId],
+          );
+
+          const rows = result.rows || [];
+
+          const mappedCategories: Category[] = rows.map(
+              (row: any) => ({
+                  id: Number(row.id),
+                  name: String(row.name),
+                  type_name: String(row.type_name),
+              }),
+          );
+
+          setCategories(mappedCategories);
+      } catch (error) {
+          console.error('Error fetching categories:', error);
+      }
+  };
+
+  const saveTransaction = async () => {
+    if (!description.trim()) {
+      Alert.alert(
+        'Error',
+        'Please enter transaction description',
+      );
+      return;
+    }
+
+    const amountNumber = parseFloat(amount);
+
+    if (isNaN(amountNumber) || amountNumber <= 0) {
+      Alert.alert(
+        'Error',
+        'Please enter a valid amount',
+      );
+      return;
+    }
+
+    if (!selectedCategory) {
+      Alert.alert(
+        'Error',
+        'Please select a category',
+      );
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+
+      await db.execute(
+        `
+                UPDATE transactions
+                SET
+                category_id = ?,
+                    description = ?,
+                    amount = ?,
+                    note = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                    `,
+        [
+          selectedCategory,
+          description.trim(),
+          amountNumber,
+          note.trim() || null,
+          transaction.id,
+        ],
+      );
+
+      Alert.alert(
+        'Success',
+        'Transaction updated successfully',
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.goBack(),
+          },
+        ],
+      );
+    } catch (error) {
+      console.error(
+        'Error updating transaction:',
+        error,
+      );
+
+      Alert.alert(
+        'Error',
+        'Failed to update transaction',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+
+    return date.toLocaleString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const confidenceText =
+    transaction.predictionConfidence !== null
+      ? `${(Number(transaction.predictionConfidence) * 100).toFixed(1)}%`
+      : '-';
+
+  console.log(categories)
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}>
+          <Text style={styles.backButton}>←</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.headerTitle}>
+          Edit Transaction
+        </Text>
+
+        <View style={{width: 30}} />
+      </View>
+
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + 30,
+        }}>
+
+        {/* Description */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            Description *
+          </Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Enter description"
+            value={description}
+            onChangeText={setDescription}
+          />
+        </View>
+
+        {/* Amount */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            Amount *
+          </Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Enter amount"
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="numeric"
+          />
+        </View>
+
+        {/* Category */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            Category *
+          </Text>
+
+          <View style={styles.categoryGrid}>
+            {categories.map(category => (
+              <TouchableOpacity
+                key={category.id}
+                style={[
+                  styles.categoryChip,
+                  selectedCategory === category.id &&
+                    styles.categoryChipActive,
+                ]}
+                onPress={() =>
+                  setSelectedCategory(category.id)
+                }>
+                <Text
+                  style={[
+                    styles.categoryChipText,
+                    selectedCategory === category.id &&
+                      styles.categoryChipTextActive,
+                  ]}>
+                  {category.name
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, char =>
+                      char.toUpperCase(),
+                    )}
+                </Text>
+
+                <Text
+                  style={[
+                    styles.categoryTypeText,
+                    CategoryTypeHelper.isExpense(category.type_name) ? styles.expense : styles.income,
+                    selectedCategory === category.id &&
+                      styles.categoryTypeTextActive,
+                  ]}>
+                  {category.type_name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Prediction Information */}
+        <View style={styles.infoCard}>
+          <Text style={styles.infoTitle}>
+            AI Prediction
+          </Text>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>
+              Category Type
+            </Text>
+
+            <Text style={styles.infoValue}>
+              {transaction.categoryType}
+            </Text>
+          </View>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>
+              Predicted Category
+            </Text>
+
+            <Text style={styles.infoValue}>
+              {replaceUnderscoreAndCapitalize(transaction.category)}
+            </Text>
+          </View>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>
+              Confidence
+            </Text>
+
+            <Text style={styles.infoValue}>
+              {confidenceText}
+            </Text>
+          </View>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>
+              Source
+            </Text>
+
+            <Text style={styles.infoValue}>
+              {transaction.predictionSource || '-'}
+            </Text>
+          </View>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>
+              Transaction Date
+            </Text>
+
+            <Text style={styles.infoValue}>
+              {formatDate(transaction.transactionDate)}
+            </Text>
+          </View>
+        </View>
+
+        {/* Note */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            Note (Optional)
+          </Text>
+
+          <TextInput
+            style={[
+              styles.input,
+              styles.textArea,
+            ]}
+            placeholder="Add a note"
+            value={note}
+            onChangeText={setNote}
+            multiline
+            numberOfLines={3}
+          />
+        </View>
+
+        {/* Save */}
+        <TouchableOpacity
+          style={[
+            styles.saveButton,
+            isSaving && styles.saveButtonDisabled,
+          ]}
+          onPress={saveTransaction}
+          disabled={isSaving}>
+          <Text style={styles.saveButtonText}>
+            {isSaving
+              ? 'Saving...'
+              : 'Save Changes'}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: Colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+
+  backButton: {
+    fontSize: 28,
+    color: Colors.text,
+  },
+
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+
+  inputGroup: {
+    marginBottom: 20,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.text,
+    marginBottom: 8,
+  },
+
+  input: {
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: Colors.text,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+
+  textArea: {
+    height: 100,
+    textAlignVertical: 'top',
+  },
+
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+
+  categoryChip: {
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    minWidth: '30%',
+  },
+
+  categoryChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+
+  categoryChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.text,
+  },
+
+  categoryChipTextActive: {
+    color: Colors.surface,
+  },
+
+  categoryTypeText: {
+    fontSize: 10,
+    marginTop: 3,
+    color: '#8A8F98',
+  },
+
+  categoryTypeTextActive: {
+    color: Colors.surface,
+  },
+
+  infoCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+  },
+
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: 12,
+  },
+
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+  },
+
+  infoLabel: {
+    fontSize: 13,
+    color: '#8A8F98',
+  },
+
+  infoValue: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.text,
+    maxWidth: '55%',
+    textAlign: 'right',
+  },
+
+  saveButton: {
+    backgroundColor: Colors.dark,
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 30,
+  },
+
+  saveButtonDisabled: {
+    opacity: 0.6,
+  },
+
+  saveButtonText: {
+    color: Colors.surface,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+
+  income: {
+    color: Colors.income,
+  },
+
+  expense: {
+    color: Colors.expense,
+  },
+});
+
+export default EditTransactionScreen;

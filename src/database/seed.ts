@@ -1,61 +1,91 @@
 import { db } from './database';
 import { fetchClasses } from '../services/apiService';
+import {CategoryType, CategoryTypeHelper} from "../enums/category_type.ts";
 
-const category_types = [
-    'pemasukan', 'pengeluaran',
-];
+const category_types = [CategoryTypeHelper.label(CategoryType.EXPENSE), CategoryTypeHelper.label(CategoryType.INCOME)];
 
 let categories: Record<string, string[]> = {
-    'pemasukan': [],
-    'pengeluaran': [],
+    [CategoryTypeHelper.label(CategoryType.EXPENSE)]: [],
+    [CategoryTypeHelper.label(CategoryType.INCOME)]: [],
 };
 
 export const seedCategories = async () => {
     try {
         const classesData = await fetchClasses();
+
         categories = {
-            'pemasukan': classesData.pemasukan,
-            'pengeluaran': classesData.pengeluaran,
+            [CategoryTypeHelper.label(CategoryType.INCOME)]: classesData.pemasukan,
+            [CategoryTypeHelper.label(CategoryType.EXPENSE)]: classesData.pengeluaran,
         };
     } catch (error) {
-        console.error('Failed to fetch classes from API, using fallback:', error);
+        console.error(
+            'Failed to fetch classes from API, using fallback:',
+            error,
+        );
     }
 
     for (const type of category_types) {
-        await db.execute(
+        const typeResult = await db.execute(
             `
-      INSERT OR IGNORE INTO category_types (name)
-      VALUES (?);
-      `,
+            SELECT id
+            FROM category_types
+            WHERE name = ?
+            LIMIT 1;
+            `,
             [type],
         );
 
-        console.log(`${type} inserted.`);
-    }
+        let typeId = typeResult.rows?.[0]?.id;
 
-    for (const type of category_types) {
-        const result = await db.execute(
-            `
-            SELECT id FROM category_types WHERE name = ? LIMIT 1;
-            `,
-            [type]
-        );
+        if (!typeId) {
+            const insertResult = await db.execute(
+                `
+                INSERT INTO category_types (name)
+                VALUES (?);
+                `,
+                [type],
+            );
 
-        const typeId = result.rows?.[0]?.id;
+            typeId = Number(insertResult.insertId);
+
+            console.log(`${type} inserted.`);
+        } else {
+            console.log(`${type} already exists, skipped.`);
+        }
 
         if (typeId) {
-            const list = categories[type as keyof typeof categories];
+            const list = categories[type];
 
             for (const category of list) {
-                await db.execute(
+                const categoryResult = await db.execute(
                     `
-                    INSERT OR IGNORE INTO categories (name, category_type_id)
-                    VALUES (?, ?);
+                    SELECT id
+                    FROM categories
+                    WHERE name = ?
+                      AND category_type_id = ?
+                    LIMIT 1;
                     `,
-                    [category, typeId]
+                    [category, typeId],
                 );
 
-                console.log(`${category} with type ${type} inserted.`);
+                const categoryId = categoryResult.rows?.[0]?.id;
+
+                if (!categoryId) {
+                    await db.execute(
+                        `
+                        INSERT INTO categories (
+                            name,
+                            category_type_id
+                        )
+                        VALUES (?, ?);
+                        `,
+                        [category, typeId],
+                    );
+
+                    console.log(`${category} with type ${type} inserted.`);
+                } else {
+                    console.log(`${category} with type ${type} already exists, skipped.`);
+                }
             }
         }
     }
