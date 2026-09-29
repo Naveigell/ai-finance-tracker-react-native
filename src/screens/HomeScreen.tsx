@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AppNavigator from "../navigations/AppNavigator.tsx";
 import BalanceCard from "../components/BalanceCard.tsx";
 import QuickActions from "../components/QuickActions.tsx";
@@ -15,13 +16,18 @@ import AiInsightCard from "../components/AiInsightCard.tsx";
 import {Colors} from "../styles/colors.ts";
 import {db} from "../database/database.ts";
 import MonthlyBudget from "../components/MonthlyBudget.tsx";
+import {useFocusEffect} from "@react-navigation/native";
+import Header from "../components/Header.tsx";
 
 const HomeScreen = () => {
   const [transactions, setTransactions] = useState<any[]>([]);
+  const insets = useSafeAreaInsets();
 
-  useEffect(() => {
-    fetchTransactions();
-  }, []);
+  useFocusEffect(
+      useCallback(() => {
+        fetchTransactions();
+      }, []),
+  );
 
   const fetchTransactions = async () => {
     try {
@@ -40,22 +46,65 @@ const HomeScreen = () => {
         LIMIT 10
       `);
 
+      // Mapping from English category names to Indonesian (API format)
+      const categoryMapping: Record<string, string> = {
+        // Income
+        'Salary': 'gaji',
+        'Business': 'bisnis',
+        'Bonus': 'bonus',
+        'Investment': 'investasi',
+        'Others': 'lainnya',
+        'Sales': 'penjualan',
+        // Expense
+        'Shopping': 'belanja',
+        'Entertainment': 'hiburan',
+        'Health': 'kesehatan',
+        'Communication': 'komunikasi',
+        'Food': 'makanan',
+        'Education': 'pendidikan',
+        'Bills': 'tagihan',
+        'Housing': 'tempat_tinggal',
+        'Transportation': 'transportasi',
+      };
+
       const categoryIcons: Record<string, string> = {
-        'Salary': '💰',
-        'Business': '💼',
-        'Bonus': '🎁',
-        'Investment': '📈',
-        'Others': '📦',
-        'Sales': '🛍️',
-        'Shopping': '🛒',
-        'Entertainment': '🎬',
-        'Health': '🏥',
-        'Communication': '📱',
-        'Food': '🍔',
-        'Education': '📚',
-        'Bills': '📄',
-        'Housing': '🏠',
-        'Transportation': '🚗',
+        // Income categories (pemasukan)
+        'gaji': '💵',
+        'bisnis': '💼',
+        'bonus': '🎁',
+        'investasi': '📈',
+        'lainnya': '📦',
+        'penjualan': '💳',
+        // Expense categories (pengeluaran)
+        'belanja': '🛍️',
+        'hiburan': '🎮',
+        'kesehatan': '💊',
+        'komunikasi': '📞',
+        'makanan': '🍽️',
+        'pendidikan': '🎓',
+        'tagihan': '⚡',
+        'tempat_tinggal': '🏡',
+        'transportasi': '🚕',
+      };
+
+      const categoryBackgrounds: Record<string, string> = {
+        // Income categories - green backgrounds
+        'gaji': '#E8F5E9',
+        'bisnis': '#E8F5E9',
+        'bonus': '#E8F5E9',
+        'investasi': '#E8F5E9',
+        'lainnya': '#E8F5E9',
+        'penjualan': '#E8F5E9',
+        // Expense categories - red backgrounds
+        'belanja': '#FFEBEE',
+        'hiburan': '#FFEBEE',
+        'kesehatan': '#FFEBEE',
+        'komunikasi': '#FFEBEE',
+        'makanan': '#FFEBEE',
+        'pendidikan': '#FFEBEE',
+        'tagihan': '#FFEBEE',
+        'tempat_tinggal': '#FFEBEE',
+        'transportasi': '#FFEBEE',
       };
 
       const formattedTransactions = (result.rows || []).map((row: any) => {
@@ -67,8 +116,11 @@ const HomeScreen = () => {
           minute: '2-digit'
         });
 
-        const isIncome = row.category_type === 'incomes';
+        const isIncome = row.category_type === 'pemasukan';
         const amount = isIncome ? row.amount : -row.amount;
+
+        // Map English category name to Indonesian for icon lookup
+        const indonesianCategory = categoryMapping[row.category] || row.category;
 
         return {
           id: row.id,
@@ -76,7 +128,8 @@ const HomeScreen = () => {
           category: row.category,
           date: formattedDate,
           amount: amount,
-          icon: categoryIcons[row.category] || '💳',
+          icon: categoryIcons[indonesianCategory] || '💳',
+          iconBackground: categoryBackgrounds[indonesianCategory] || '#F3F4F6',
         };
       });
 
@@ -98,19 +151,10 @@ const HomeScreen = () => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, {paddingBottom: insets.bottom + 90}]}
       >
         {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Good evening</Text>
-            <Text style={styles.username}>Yosua</Text>
-          </View>
-
-          <TouchableOpacity style={styles.profileButton}>
-            <Text style={styles.profileText}>Y</Text>
-          </TouchableOpacity>
-        </View>
+        <Header/>
 
         <BalanceCard/>
 
@@ -147,7 +191,7 @@ const HomeScreen = () => {
                     styles.transactionBorder,
                 ]}
               >
-                <View style={styles.transactionIcon}>
+                <View style={[styles.transactionIcon, {backgroundColor: transaction.iconBackground}]}>
                   <Text style={styles.transactionEmoji}>
                     {transaction.icon}
                   </Text>
@@ -197,43 +241,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 110,
-  },
-
-  /* Header */
-
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 12,
-    paddingBottom: 22,
-  },
-
-  greeting: {
-    fontSize: 14,
-    color: '#8A8F98',
-    marginBottom: 3,
-  },
-
-  username: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#17191C',
-  },
-
-  profileButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#17191C',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  profileText: {
-    color: Colors.surface,
-    fontSize: 17,
-    fontWeight: '700',
   },
 
   /* Section */
@@ -322,7 +329,7 @@ const styles = StyleSheet.create({
   },
 
   expenseText: {
-    color: '#17191C',
+    color: Colors.expense,
   },
 });
 

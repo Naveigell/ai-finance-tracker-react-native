@@ -2,11 +2,11 @@ import { db } from './database';
 
 export const initializeDatabase = async () => {
 
-    if (__DEV__) {
-        await db.execute('DROP TABLE IF EXISTS transactions;');
-        await db.execute('DROP TABLE IF EXISTS categories;');
-        await db.execute('DROP TABLE IF EXISTS category_types;');
-    }
+    // if (__DEV__) {
+    //     await db.execute('DROP TABLE IF EXISTS transactions;');
+    //     await db.execute('DROP TABLE IF EXISTS categories;');
+    //     await db.execute('DROP TABLE IF EXISTS category_types;');
+    // }
 
     await db.execute(`
         CREATE TABLE IF NOT EXISTS category_types (

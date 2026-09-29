@@ -1,10 +1,16 @@
 import {StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
 import {SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-context';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import HomeScreen from './src/screens/HomeScreen';
+import AddTransactionScreen from './src/screens/AddTransactionScreen';
 import {useEffect, useState} from "react";
 import {initializeDatabase} from "./src/database/migrations.ts";
 import {seedCategories, seedTransactions} from "./src/database/seed.ts";
+import {linearSVCModel} from "./src/ml/LinearSVCModel";
+
+const Stack = createNativeStackNavigator();
 
 function App() {
     const isDarkMode = useColorScheme() === 'dark';
@@ -12,13 +18,14 @@ function App() {
     return (
         <SafeAreaProvider>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'}/>
-            <AppContent/>
+            <NavigationContainer>
+                <AppContent/>
+            </NavigationContainer>
         </SafeAreaProvider>
     );
 }
 
 function AppContent() {
-    const insets = useSafeAreaInsets();
     const [isDbReady, setIsDbReady] = useState(false);
 
     useEffect(() => {
@@ -29,9 +36,15 @@ function AppContent() {
                 await seedTransactions();
 
                 console.log('Database ready');
+                
+                // Load ML model
+                await linearSVCModel.loadModel();
+                console.log('ML model loaded');
+                
                 setIsDbReady(true);
             } catch (error) {
-                console.error('Database initialization failed:', error);
+                console.error('Initialization failed:', error);
+                setIsDbReady(true); // Still show app even if ML fails
             }
         };
 
@@ -40,18 +53,22 @@ function AppContent() {
 
     if (!isDbReady) {
         return (
-            <View style={[styles.container, styles.centered, {paddingTop: insets.top}]}>
+            <View style={[styles.container, styles.centered]}>
                 <Text>Loading...</Text>
             </View>
         );
     }
 
+    const insets = useSafeAreaInsets();
+
     return (
-        <View style={[styles.container, {
-            paddingTop: insets.top,
-        }]}>
-            <HomeScreen/>
-        </View>
+        <Stack.Navigator screenOptions={{
+            headerShown: false,
+            contentStyle: {paddingTop: insets.top}
+        }}>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
+        </Stack.Navigator>
     );
 }
 

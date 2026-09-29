@@ -102,7 +102,7 @@ export default function BalanceCard() {
                     FROM transactions t
                     JOIN categories c ON t.category_id = c.id
                     JOIN category_types ct ON c.category_type_id = ct.id
-                    WHERE ct.name = 'incomes'
+                    WHERE ct.name = 'pemasukan'
                 `);
 
                 const expenseResult = await db.execute(`
@@ -110,14 +110,19 @@ export default function BalanceCard() {
                     FROM transactions t
                     JOIN categories c ON t.category_id = c.id
                     JOIN category_types ct ON c.category_type_id = ct.id
-                    WHERE ct.name = 'expenses'
+                    WHERE ct.name = 'pengeluaran'
                 `);
+
+                console.log('Income result:', incomeResult.rows);
+                console.log('Expense result:', expenseResult.rows);
 
                 let income = incomeResult.rows?.[0]?.total || 0;
                 let expense = expenseResult.rows?.[0]?.total || 0;
 
                 income  = Number(income);
                 expense = Number(expense);
+
+                console.log('Calculated income:', income, 'expense:', expense);
 
                 if (isMounted) {
                     setTotalIncome(income);

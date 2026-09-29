@@ -1,4 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {useNavigation} from "@react-navigation/native";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 const styles = StyleSheet.create({
     bottomNavigation: {
@@ -6,7 +8,6 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         right: 0,
-        height: 82,
         backgroundColor: '#FFFFFF',
         borderTopWidth: 1,
         borderTopColor: '#ECEEF1',
@@ -100,8 +101,11 @@ const BottomNavItem = ({
 };
 
 export default function AppNavigator() {
+    const navigation = useNavigation();
+    const insets = useSafeAreaInsets();
+
     return (
-        <View style={styles.bottomNavigation}>
+        <View style={[styles.bottomNavigation, {paddingBottom: insets.bottom}]}>
             <BottomNavItem
                 icon="⌂"
                 label="Home"
@@ -120,6 +124,7 @@ export default function AppNavigator() {
             <TouchableOpacity
                 style={styles.addButton}
                 onPress={(): void => {
+                    navigation.navigate('AddTransaction' as never);
                 }}
             >
                 <Text style={styles.addButtonText}>+</Text>

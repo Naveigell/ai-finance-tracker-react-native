@@ -1,5 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import React from "react";
+import {useNavigation} from "@react-navigation/native";
 
 const styles = StyleSheet.create({
     quickActions: {
@@ -76,6 +77,8 @@ const QuickAction = ({
 };
 
 export default function QuickActions() {
+    const navigation = useNavigation();
+
     return (
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>
@@ -86,7 +89,9 @@ export default function QuickActions() {
                 <QuickAction
                     icon="+"
                     label="Add"
-                    onPress={() => {}}
+                    onPress={() => {
+                        navigation.navigate('AddTransaction' as never);
+                    }}
                 />
 
                 <QuickAction
