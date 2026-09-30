@@ -14,6 +14,7 @@ import {db} from '../database/database';
 import {predictCategory as apiPredictCategory} from '../services/apiService';
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {findCategoryByPrediction} from "../database/repository/categoryRepository.ts";
+import {v4 as uuidV4} from "react-native-uuid/dist/v4";
 
 interface Category {
   id: number;
@@ -144,6 +145,7 @@ const AddTransactionScreen = ({navigation}: any) => {
       await db.execute(
           `
             INSERT INTO transactions (
+              uuid,
               category_id,
               predicted_category_id,
               description,
@@ -153,9 +155,10 @@ const AddTransactionScreen = ({navigation}: any) => {
               transaction_date,
               note
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
           `,
           [
+            uuidV4(),
             result.category.id,
             result.category.id,
             description.trim(),

@@ -11,6 +11,7 @@ import {seedCategories, seedTransactions} from "./src/database/seed.ts";
 import {linearSVCModel} from "./src/ml/LinearSVCModel";
 import EditTransactionScreen from "./src/screens/EditTransactionScreen.tsx";
 import TransactionsScreen from "./src/screens/TransactionsScreen.tsx";
+import SettingsScreen from "./src/screens/SettingsScreen.tsx";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 
 const Stack = createNativeStackNavigator();
@@ -74,6 +75,7 @@ function AppContent() {
             <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
             <Stack.Screen name="EditTransaction" component={EditTransactionScreen} />
             <Stack.Screen name="Transactions" component={TransactionsScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
         </Stack.Navigator>
     );
 }

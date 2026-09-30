@@ -27,6 +27,7 @@ export const initializeDatabase = async () => {
     await db.execute(`
         CREATE TABLE IF NOT EXISTS transactions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uuid TEXT NOT NULL UNIQUE,
             category_id INTEGER,
             predicted_category_id INTEGER,
             description TEXT NOT NULL,
@@ -35,6 +36,7 @@ export const initializeDatabase = async () => {
             prediction_source TEXT DEFAULT 'manual',
             transaction_date TEXT NOT NULL,
             note TEXT,
+            date DATE DEFAULT CURRENT_TIMESTAMP,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
             

@@ -143,10 +143,10 @@ export default function AppNavigator() {
             />
 
             <BottomNavItem
-                icon="•••"
-                label="More"
+                icon="⚙"
+                label="Settings"
                 onPress={(): void => {
-                    setModalVisible(true);
+                    navigation.navigate('Settings' as never);
                 }}
             />
 
