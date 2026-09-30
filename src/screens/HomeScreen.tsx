@@ -209,7 +209,9 @@ const HomeScreen = () => {
               Recent Transactions
             </Text>
 
-            <TouchableOpacity>
+            <TouchableOpacity
+                onPress={() => navigation.navigate('Transactions')}
+            >
               <Text style={styles.seeAll}>
                 See all
               </Text>

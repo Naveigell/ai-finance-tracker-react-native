@@ -1,6 +1,7 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import React, {useEffect, useState} from "react";
+import React, {useCallback, useState} from "react";
 import {db} from "../database/database.ts";
+import {useFocusEffect} from "@react-navigation/native";
 
 const styles = StyleSheet.create({
     balanceCard: {
@@ -92,12 +93,13 @@ export default function BalanceCard() {
     const [totalExpense, setTotalExpense] = useState(0);
     const [balance, setBalance] = useState(0);
 
-    useEffect(() => {
-        let isMounted = true;
+    useFocusEffect(
+        useCallback(() => {
+            let isMounted = true;
 
-        const fetchBalanceData = async () => {
-            try {
-                const incomeResult = await db.execute(`
+            const fetchBalanceData = async () => {
+                try {
+                    const incomeResult = await db.execute(`
                     SELECT SUM(t.amount) as total
                     FROM transactions t
                     JOIN categories c ON t.category_id = c.id
@@ -105,7 +107,7 @@ export default function BalanceCard() {
                     WHERE ct.name = 'pemasukan'
                 `);
 
-                const expenseResult = await db.execute(`
+                    const expenseResult = await db.execute(`
                     SELECT SUM(t.amount) as total
                     FROM transactions t
                     JOIN categories c ON t.category_id = c.id
@@ -113,33 +115,35 @@ export default function BalanceCard() {
                     WHERE ct.name = 'pengeluaran'
                 `);
 
-                console.log('Income result:', incomeResult.rows);
-                console.log('Expense result:', expenseResult.rows);
+                    console.log('Income result:', incomeResult.rows);
+                    console.log('Expense result:', expenseResult.rows);
 
-                let income = incomeResult.rows?.[0]?.total || 0;
-                let expense = expenseResult.rows?.[0]?.total || 0;
+                    let income = incomeResult.rows?.[0]?.total || 0;
+                    let expense = expenseResult.rows?.[0]?.total || 0;
 
-                income  = Number(income);
-                expense = Number(expense);
+                    income  = Number(income);
+                    expense = Number(expense);
 
-                console.log('Calculated income:', income, 'expense:', expense);
+                    console.log('Calculated income:', income, 'expense:', expense);
 
-                if (isMounted) {
-                    setTotalIncome(income);
-                    setTotalExpense(expense);
-                    setBalance(income - expense);
+                    if (isMounted) {
+                        setTotalIncome(income);
+                        setTotalExpense(expense);
+                        setBalance(income - expense);
+                    }
+                } catch (error) {
+                    console.error('Error fetching balance data:', error);
                 }
-            } catch (error) {
-                console.error('Error fetching balance data:', error);
-            }
-        };
+            };
 
-        fetchBalanceData();
+            fetchBalanceData();
 
-        return () => {
-            isMounted = false;
-        };
-    }, []);
+            return () => {
+                isMounted = false;
+            };
+        }, [])
+    );
+
 
     const formatCurrency = (amount: number) => {
         return `Rp ${Math.abs(amount).toLocaleString('id-ID')}`;

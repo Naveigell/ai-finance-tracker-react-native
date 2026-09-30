@@ -10,6 +10,8 @@ import {initializeDatabase} from "./src/database/migrations.ts";
 import {seedCategories, seedTransactions} from "./src/database/seed.ts";
 import {linearSVCModel} from "./src/ml/LinearSVCModel";
 import EditTransactionScreen from "./src/screens/EditTransactionScreen.tsx";
+import TransactionsScreen from "./src/screens/TransactionsScreen.tsx";
+import {GestureHandlerRootView} from "react-native-gesture-handler";
 
 const Stack = createNativeStackNavigator();
 
@@ -17,12 +19,14 @@ function App() {
     const isDarkMode = useColorScheme() === 'dark';
 
     return (
-        <SafeAreaProvider>
-            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'}/>
-            <NavigationContainer>
-                <AppContent/>
-            </NavigationContainer>
-        </SafeAreaProvider>
+        <GestureHandlerRootView style={styles.container}>
+            <SafeAreaProvider>
+                <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'}/>
+                <NavigationContainer>
+                    <AppContent/>
+                </NavigationContainer>
+            </SafeAreaProvider>
+        </GestureHandlerRootView>
     );
 }
 
@@ -69,6 +73,7 @@ function AppContent() {
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
             <Stack.Screen name="EditTransaction" component={EditTransactionScreen} />
+            <Stack.Screen name="Transactions" component={TransactionsScreen} />
         </Stack.Navigator>
     );
 }
