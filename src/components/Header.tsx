@@ -1,6 +1,7 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {Colors} from "../styles/colors.ts";
+import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
 
 const styles = StyleSheet.create({
     header: {
@@ -40,6 +41,8 @@ const styles = StyleSheet.create({
 });
 
 export default function HeaderComponent() {
+    const [modalVisible, setModalVisible] = useState(false);
+
     // Calculate the greeting based on the current system hour
     const getGreeting = () => {
         const hour = new Date().getHours();
@@ -59,13 +62,21 @@ export default function HeaderComponent() {
         <View style={styles.header}>
             <View>
                 {/* Dynamic greeting replacing the hardcoded text */}
-                <Text style={styles.greeting}>{getGreeting()}</Text>
-                <Text style={styles.username}>Hello</Text>
+                <Text style={styles.greeting}>Hello</Text>
+                <Text style={styles.username}>{getGreeting()}</Text>
             </View>
 
-            <TouchableOpacity style={styles.profileButton}>
-                <Text style={styles.profileText}>Y</Text>
+            <TouchableOpacity
+                style={styles.profileButton}
+                onPress={() => setModalVisible(true)}
+            >
+                <Text style={styles.profileText}>👤</Text>
             </TouchableOpacity>
+
+            <FeatureNotImplementedModal
+                visible={modalVisible}
+                onClose={() => setModalVisible(false)}
+            />
         </View>
     );
 }

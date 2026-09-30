@@ -1,5 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import React from "react";
+import React, {useState} from "react";
+import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
 
 const styles = StyleSheet.create({
     aiCard: {
@@ -62,13 +63,18 @@ const styles = StyleSheet.create({
 });
 
 export default function AiInsightCard() {
+    const [modalVisible, setModalVisible] = useState(false);
+
     return (
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>
                 AI Insight
             </Text>
 
-            <TouchableOpacity style={styles.aiCard}>
+            <TouchableOpacity
+                style={styles.aiCard}
+                onPress={() => setModalVisible(true)}
+            >
                 <View style={styles.aiIcon}>
                     <Text style={styles.aiIconText}>✦</Text>
                 </View>
@@ -88,6 +94,11 @@ export default function AiInsightCard() {
                     </Text>
                 </View>
             </TouchableOpacity>
+
+            <FeatureNotImplementedModal
+                visible={modalVisible}
+                onClose={() => setModalVisible(false)}
+            />
         </View>
     );
 }

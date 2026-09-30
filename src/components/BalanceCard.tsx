@@ -2,6 +2,7 @@ import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import React, {useCallback, useState} from "react";
 import {db} from "../database/database.ts";
 import {useFocusEffect} from "@react-navigation/native";
+import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
 
 const styles = StyleSheet.create({
     balanceCard: {
@@ -92,6 +93,7 @@ export default function BalanceCard() {
     const [totalIncome, setTotalIncome] = useState(0);
     const [totalExpense, setTotalExpense] = useState(0);
     const [balance, setBalance] = useState(0);
+    const [modalVisible, setModalVisible] = useState(false);
 
     useFocusEffect(
         useCallback(() => {
@@ -154,7 +156,7 @@ export default function BalanceCard() {
             <View style={styles.balanceHeader}>
                 <Text style={styles.balanceLabel}>Total Balance</Text>
 
-                <TouchableOpacity>
+                <TouchableOpacity onPress={() => setModalVisible(true)}>
                     <Text style={styles.eyeIcon}>◉</Text>
                 </TouchableOpacity>
             </View>
@@ -200,6 +202,11 @@ export default function BalanceCard() {
                     </View>
                 </View>
             </View>
+
+            <FeatureNotImplementedModal
+                visible={modalVisible}
+                onClose={() => setModalVisible(false)}
+            />
         </View>
     );
 }

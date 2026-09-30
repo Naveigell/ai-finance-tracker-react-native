@@ -1,6 +1,7 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import React from "react";
+import React, {useState} from "react";
 import {useNavigation} from "@react-navigation/native";
+import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
 
 const styles = StyleSheet.create({
     quickActions: {
@@ -78,6 +79,7 @@ const QuickAction = ({
 
 export default function QuickActions() {
     const navigation = useNavigation();
+    const [modalVisible, setModalVisible] = useState(false);
 
     return (
         <View style={styles.section}>
@@ -97,21 +99,26 @@ export default function QuickActions() {
                 <QuickAction
                     icon="↗"
                     label="Transfer"
-                    onPress={() => {}}
+                    onPress={() => setModalVisible(true)}
                 />
 
                 <QuickAction
                     icon="▥"
                     label="Analytics"
-                    onPress={() => {}}
+                    onPress={() => setModalVisible(true)}
                 />
 
                 <QuickAction
                     icon="✦"
                     label="AI Insight"
-                    onPress={() => {}}
+                    onPress={() => setModalVisible(true)}
                 />
             </View>
+
+            <FeatureNotImplementedModal
+                visible={modalVisible}
+                onClose={() => setModalVisible(false)}
+            />
         </View>
     );
 }

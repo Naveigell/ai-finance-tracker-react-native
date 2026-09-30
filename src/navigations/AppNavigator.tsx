@@ -1,6 +1,8 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useNavigation} from "@react-navigation/native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
+import React, {useState} from "react";
+import FeatureNotImplementedModal from "../components/FeatureNotImplementedModal.tsx";
 
 const styles = StyleSheet.create({
     bottomNavigation: {
@@ -103,6 +105,7 @@ const BottomNavItem = ({
 export default function AppNavigator() {
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
+    const [modalVisible, setModalVisible] = useState(false);
 
     return (
         <View style={[styles.bottomNavigation, {paddingBottom: insets.bottom}]}>
@@ -118,6 +121,7 @@ export default function AppNavigator() {
                 icon="▥"
                 label="Transactions"
                 onPress={(): void => {
+                    navigation.navigate('Transactions' as never);
                 }}
             />
 
@@ -134,6 +138,7 @@ export default function AppNavigator() {
                 icon="◔"
                 label="Analytics"
                 onPress={(): void => {
+                    setModalVisible(true);
                 }}
             />
 
@@ -141,7 +146,13 @@ export default function AppNavigator() {
                 icon="•••"
                 label="More"
                 onPress={(): void => {
+                    setModalVisible(true);
                 }}
+            />
+
+            <FeatureNotImplementedModal
+                visible={modalVisible}
+                onClose={() => setModalVisible(false)}
             />
         </View>
     );

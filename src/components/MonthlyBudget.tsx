@@ -1,6 +1,7 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import React from "react";
+import React, {useState} from "react";
 import {Colors} from "../styles/colors.ts";
+import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
 
 const styles = StyleSheet.create({
     section: {
@@ -85,6 +86,8 @@ const styles = StyleSheet.create({
 });
 
 export default function MonthlyBudget() {
+    const [modalVisible, setModalVisible] = useState(false);
+
     return (
         <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -92,7 +95,7 @@ export default function MonthlyBudget() {
                     Monthly Budget
                 </Text>
 
-                <TouchableOpacity>
+                <TouchableOpacity onPress={() => setModalVisible(true)}>
                     <Text style={styles.seeAll}>View</Text>
                 </TouchableOpacity>
             </View>
@@ -129,6 +132,11 @@ export default function MonthlyBudget() {
                     Rp 1.740.000 remaining
                 </Text>
             </View>
+
+            <FeatureNotImplementedModal
+                visible={modalVisible}
+                onClose={() => setModalVisible(false)}
+            />
         </View>
     );
 }
