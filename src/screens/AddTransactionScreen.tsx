@@ -12,6 +12,7 @@ import {
 import {Colors} from '../styles/colors';
 import {db} from '../database/database';
 import {predictCategory as apiPredictCategory} from '../services/apiService';
+import {predictTransactionCategory} from '../services/predictionService';
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {findCategoryByPrediction} from "../database/repository/categoryRepository.ts";
 import {v4 as uuidV4} from "react-native-uuid/dist/v4";
@@ -68,9 +69,11 @@ const AddTransactionScreen = ({navigation}: any) => {
     setIsPredicting(true);
 
     try {
-      const result = await apiPredictCategory(description.trim());
+      const result = await predictTransactionCategory(description.trim());
 
       console.log('Prediction:', result.prediction);
+
+      console.log('Prediction source:', result.source);
 
       const category = await findCategoryByPrediction(
           result.prediction,
@@ -102,6 +105,7 @@ const AddTransactionScreen = ({navigation}: any) => {
         extractedMoney,
         prediction: result.prediction,
         processedText: result.processed_text,
+        source: result.source,
       };
     } catch (error) {
       console.error('Prediction error:', error);

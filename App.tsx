@@ -8,11 +8,11 @@ import AddTransactionScreen from './src/screens/AddTransactionScreen';
 import {useEffect, useState} from "react";
 import {initializeDatabase} from "./src/database/migrations.ts";
 import {seedCategories, seedTransactions} from "./src/database/seed.ts";
-import {linearSVCModel} from "./src/ml/LinearSVCModel";
 import EditTransactionScreen from "./src/screens/EditTransactionScreen.tsx";
 import TransactionsScreen from "./src/screens/TransactionsScreen.tsx";
 import SettingsScreen from "./src/screens/SettingsScreen.tsx";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
+import {tfidfModel} from "./src/ml/TfidfModel.ts";
 
 const Stack = createNativeStackNavigator();
 
@@ -43,10 +43,9 @@ function AppContent() {
                 // await seedTransactions();
 
                 console.log('Database ready');
-                
-                // Load ML model
-                // await linearSVCModel.loadModel();
-                // console.log('ML model loaded');
+
+                await tfidfModel.loadModel();
+                console.log('TF-IDF model loaded');
                 
                 setIsDbReady(true);
             } catch (error) {
