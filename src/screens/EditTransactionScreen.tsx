@@ -8,7 +8,9 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Platform,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Colors} from '../styles/colors';
 import {db} from '../database/database';
@@ -55,6 +57,12 @@ const EditTransactionScreen = ({navigation, route}: any) => {
   const [note, setNote] = useState(
     transaction.note || '',
   );
+
+  const [transactionDate, setTransactionDate] = useState(() => {
+    const date = new Date(transaction.transactionDate);
+    return isNaN(date.getTime()) ? new Date() : date;
+  });
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -137,6 +145,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
                     description = ?,
                     amount = ?,
                     note = ?,
+                    transaction_date = ?,
                     updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
                     `,
@@ -145,6 +154,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
           description.trim(),
           amountNumber,
           note.trim() || null,
+          transactionDate.toISOString(),
           transaction.id,
         ],
       );
@@ -184,6 +194,25 @@ const EditTransactionScreen = ({navigation, route}: any) => {
       hour: '2-digit',
       minute: '2-digit',
     });
+  };
+
+  const formatDateForDisplay = (date: Date) => {
+    return date.toLocaleString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const handleDateChange = (event: any, selectedDate?: Date) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    if (selectedDate) {
+      setTransactionDate(selectedDate);
+    }
   };
 
   const confidenceText =
@@ -242,6 +271,39 @@ const EditTransactionScreen = ({navigation, route}: any) => {
             onChangeText={setAmount}
             keyboardType="numeric"
           />
+        </View>
+
+        {/* Transaction Date */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            Transaction Date *
+          </Text>
+
+          <TouchableOpacity
+            style={styles.input}
+            onPress={() => setShowDatePicker(true)}>
+            <Text style={styles.dateText}>
+              {formatDateForDisplay(transactionDate)}
+            </Text>
+          </TouchableOpacity>
+
+          {showDatePicker && Platform.OS === 'android' && (
+            <DateTimePicker
+              value={transactionDate}
+              mode="date"
+              display="default"
+              onChange={handleDateChange}
+            />
+          )}
+
+          {showDatePicker && Platform.OS === 'ios' && (
+            <DateTimePicker
+              value={transactionDate}
+              mode="datetime"
+              display="compact"
+              onChange={handleDateChange}
+            />
+          )}
         </View>
 
         {/* Category */}
@@ -438,6 +500,11 @@ const styles = StyleSheet.create({
     color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
+  },
+
+  dateText: {
+    fontSize: 16,
+    color: Colors.text,
   },
 
   textArea: {

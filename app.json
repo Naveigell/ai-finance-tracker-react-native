@@ -1,4 +1,9 @@
 {
   "name": "AiFinanceTracker",
-  "displayName": "AiFinanceTracker"
+  "displayName": "AiFinanceTracker",
+  "expo": {
+    "name": "AiFinanceTracker",
+    "slug": "aifinancetracker",
+    "scheme": "aifinancetracker"
+  }
 }
