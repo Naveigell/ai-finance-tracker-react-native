@@ -1,6 +1,7 @@
 import React from 'react';
 import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Colors} from '../styles/colors';
+import {useTranslation} from 'react-i18next';
 
 interface FeatureNotImplementedModalProps {
     visible: boolean;
@@ -67,6 +68,8 @@ export default function FeatureNotImplementedModal({
     visible,
     onClose,
 }: FeatureNotImplementedModalProps) {
+    const {t} = useTranslation();
+
     return (
         <Modal
             visible={visible}
@@ -81,12 +84,11 @@ export default function FeatureNotImplementedModal({
                     </View>
 
                     <Text style={styles.modalTitle}>
-                        Feature Not Implemented
+                        {t('featureNotImplemented')}
                     </Text>
 
                     <Text style={styles.modalDescription}>
-                        This feature is currently under development
-                        and will be available soon.
+                        {t('featureUnderDevelopment')}
                     </Text>
 
                     <TouchableOpacity
@@ -94,7 +96,7 @@ export default function FeatureNotImplementedModal({
                         onPress={onClose}
                     >
                         <Text style={styles.modalButtonText}>
-                            Got it
+                            {t('gotIt')}
                         </Text>
                     </TouchableOpacity>
                 </View>

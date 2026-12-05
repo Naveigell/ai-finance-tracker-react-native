@@ -15,17 +15,22 @@ import {Colors} from "../styles/colors.ts";
 import Header from "../components/Header.tsx";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {capitalizeWords} from "../helpers/strings.ts";
+import {useTranslation} from 'react-i18next';
+import {changeLanguage, getCurrentLanguage} from '../i18n';
 
 const SETTINGS_KEY = 'app_mode_settings';
 
 type AppMode = 'online' | 'offline';
 
 const SettingsScreen = () => {
+  const {t} = useTranslation();
   const insets = useSafeAreaInsets();
   const [appMode, setAppMode] = useState<AppMode>('offline');
+  const [language, setLanguage] = useState('id');
 
   useEffect(() => {
     loadSettings();
+    loadLanguage();
   }, []);
 
   const loadSettings = async () => {
@@ -39,6 +44,15 @@ const SettingsScreen = () => {
     }
   };
 
+  const loadLanguage = async () => {
+    try {
+      const currentLang = getCurrentLanguage();
+      setLanguage(currentLang);
+    } catch (error) {
+      console.error('Error loading language:', error);
+    }
+  };
+
   const toggleMode = async (value: boolean) => {
     const newMode: AppMode = value ? 'offline' : 'online';
     setAppMode(newMode);
@@ -48,6 +62,11 @@ const SettingsScreen = () => {
     } catch (error) {
       console.error('Error saving settings:', error);
     }
+  };
+
+  const handleLanguageChange = async (lang: string) => {
+    setLanguage(lang);
+    await changeLanguage(lang);
   };
 
   return (
@@ -63,19 +82,19 @@ const SettingsScreen = () => {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
-            App Mode
+            {t('appMode')}
           </Text>
 
           <View style={styles.card}>
             <View style={styles.settingRow}>
               <View style={styles.settingInfo}>
                 <Text style={styles.settingLabel}>
-                  {capitalizeWords(appMode)} Mode
+                  {appMode === 'offline' ? t('offlineMode') : t('onlineMode')}
                 </Text>
                 <Text style={styles.settingDescription}>
-                  {appMode === 'offline' 
-                    ? 'Running in offline mode. Model is downloaded locally and no server requests are made.'
-                    : 'Running in online mode. AI predictions are made via server API. Sometimes the predictions may be delayed and the service may be unavailable.'}
+                  {appMode === 'offline'
+                    ? t('offlineModeDescription')
+                    : t('onlineModeDescription')}
                 </Text>
               </View>
               <Switch
@@ -88,12 +107,12 @@ const SettingsScreen = () => {
 
             <View style={styles.infoBox}>
               <Text style={styles.infoTitle}>
-                {appMode === 'offline' ? 'ℹ️ Offline Mode' : 'ℹ️ Online Mode'}
+                {appMode === 'offline' ? `ℹ️ ${t('offlineMode')}` : `ℹ️ ${t('onlineMode')}`}
               </Text>
               <Text style={styles.infoText}>
                 {appMode === 'offline'
-                  ? 'In offline mode, the AI model runs locally on your device. This requires downloading the model once, but ensures privacy and works without internet connection.'
-                  : 'In online mode, AI predictions are sent to a server for processing. This provides potentially better accuracy but requires an internet connection.'}
+                  ? t('offlineModeInfo')
+                  : t('onlineModeInfo')}
               </Text>
             </View>
           </View>
@@ -101,12 +120,40 @@ const SettingsScreen = () => {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
-            About
+            {t('language')}
+          </Text>
+
+          <View style={styles.card}>
+            <TouchableOpacity
+              style={[styles.languageOption, language === 'id' && styles.languageOptionActive]}
+              onPress={() => handleLanguageChange('id')}
+            >
+              <Text style={[styles.languageText, language === 'id' && styles.languageTextActive]}>
+                {t('indonesian')}
+              </Text>
+              {language === 'id' && <Text style={styles.checkmark}>✓</Text>}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.languageOption, language === 'en' && styles.languageOptionActive]}
+              onPress={() => handleLanguageChange('en')}
+            >
+              <Text style={[styles.languageText, language === 'en' && styles.languageTextActive]}>
+                {t('english')}
+              </Text>
+              {language === 'en' && <Text style={styles.checkmark}>✓</Text>}
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            {t('about')}
           </Text>
 
           <View style={styles.card}>
             <View style={styles.aboutRow}>
-              <Text style={styles.aboutLabel}>Version</Text>
+              <Text style={styles.aboutLabel}>{t('version')}</Text>
               <Text style={styles.aboutValue}>1.0.0</Text>
             </View>
           </View>
@@ -207,6 +254,36 @@ const styles = StyleSheet.create({
   aboutValue: {
     fontSize: 14,
     color: '#969BA3',
+  },
+
+  languageOption: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F1F3',
+  },
+
+  languageOptionActive: {
+    backgroundColor: '#F3F4F6',
+  },
+
+  languageText: {
+    fontSize: 15,
+    color: '#17191C',
+  },
+
+  languageTextActive: {
+    color: '#5D63E8',
+    fontWeight: '600',
+  },
+
+  checkmark: {
+    fontSize: 18,
+    color: '#5D63E8',
+    fontWeight: '700',
   },
 });
 

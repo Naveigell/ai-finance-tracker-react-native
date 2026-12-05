@@ -13,6 +13,7 @@ import TransactionsScreen from "./src/screens/TransactionsScreen.tsx";
 import SettingsScreen from "./src/screens/SettingsScreen.tsx";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import {tfidfModel} from "./src/ml/TfidfModel.ts";
+import './src/i18n';
 
 const Stack = createNativeStackNavigator();
 

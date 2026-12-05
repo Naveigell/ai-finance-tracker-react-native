@@ -16,6 +16,7 @@ import {
 } from "../services/csvService.ts";
 import RNFS from 'react-native-fs';
 import {pick} from '@react-native-documents/picker';
+import {useTranslation} from 'react-i18next';
 
 const styles = StyleSheet.create({
     balanceCard: {
@@ -218,6 +219,7 @@ const styles = StyleSheet.create({
 });
 
 export default function BalanceCard() {
+    const {t} = useTranslation();
     const [totalIncome, setTotalIncome] = useState(0);
     const [totalExpense, setTotalExpense] = useState(0);
     const [balance, setBalance] = useState(0);
@@ -320,10 +322,10 @@ export default function BalanceCard() {
             setTotalIncome(synced.total_income);
             setTotalExpense(synced.total_expense);
             setBalance(synced.balance);
-            Alert.alert('Success', 'Monthly balance synced with transactions');
+            Alert.alert(t('success'), t('syncSuccessful'));
         } catch (error) {
             console.error('Error syncing balance:', error);
-            Alert.alert('Error', 'Failed to sync balance with transactions');
+            Alert.alert(t('error'), t('syncFailed'));
         }
     };
 
@@ -336,13 +338,13 @@ export default function BalanceCard() {
     const handleSaveBalance = async () => {
         try {
             if (!monthlyBalance) {
-                Alert.alert('Error', 'No monthly balance record found');
+                Alert.alert(t('error'), 'No monthly balance record found');
                 return;
             }
 
             const newBalance = parseFloat(editBalance);
             if (isNaN(newBalance)) {
-                Alert.alert('Error', 'Invalid balance amount');
+                Alert.alert(t('error'), 'Invalid balance amount');
                 return;
             }
 
@@ -355,11 +357,11 @@ export default function BalanceCard() {
                 setMonthlyBalance(updated);
                 setBalance(updated.balance);
                 setEditModalVisible(false);
-                Alert.alert('Success', 'Balance updated successfully');
+                Alert.alert(t('success'), t('balanceUpdated'));
             }
         } catch (error) {
             console.error('Error updating balance:', error);
-            Alert.alert('Error', 'Failed to update balance');
+            Alert.alert(t('error'), 'Failed to update balance');
         }
     };
 
@@ -371,10 +373,10 @@ export default function BalanceCard() {
             const endDate = `${year}-${String(month).padStart(2, '0')}-31`;
 
             const filePath = await exportTransactionsToCSV(startDate, endDate);
-            Alert.alert('Export Successful', `File saved to: ${filePath}`);
+            Alert.alert(t('exportSuccessful'), `File saved to: ${filePath}`);
         } catch (error: any) {
             console.error('Error exporting:', error);
-            Alert.alert('Export Failed', error.message || 'Failed to export transactions');
+            Alert.alert(t('exportFailed'), error.message || 'Failed to export transactions');
         }
     };
 
@@ -387,7 +389,7 @@ export default function BalanceCard() {
 
             const filePath = result[0].uri;
             const importedCount = await importTransactionsFromCSV(filePath);
-            Alert.alert('Import Successful', `${importedCount} transactions imported`);
+            Alert.alert(t('importSuccessful'), `${importedCount} transactions imported`);
             
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth() + 1;
@@ -397,17 +399,17 @@ export default function BalanceCard() {
                 return;
             }
             console.error('Error importing:', error);
-            Alert.alert('Import Failed', error.message || 'Failed to import transactions');
+            Alert.alert(t('importFailed'), error.message || 'Failed to import transactions');
         }
     };
 
     const handleExportBalances = async () => {
         try {
             const filePath = await exportMonthlyBalancesToCSV();
-            Alert.alert('Export Successful', `File saved to: ${filePath}`);
+            Alert.alert(t('exportSuccessful'), `File saved to: ${filePath}`);
         } catch (error: any) {
             console.error('Error exporting balances:', error);
-            Alert.alert('Export Failed', error.message || 'Failed to export monthly balances');
+            Alert.alert(t('exportFailed'), error.message || 'Failed to export monthly balances');
         }
     };
 
@@ -424,7 +426,7 @@ export default function BalanceCard() {
             </View>
 
             <View style={styles.balanceHeader}>
-                <Text style={styles.balanceLabel}>Monthly Balance</Text>
+                <Text style={styles.balanceLabel}>{t('monthlyBalance')}</Text>
 
                 <TouchableOpacity onPress={() => setModalVisible(true)}>
                     <Text style={styles.eyeIcon}>◉</Text>
@@ -436,7 +438,7 @@ export default function BalanceCard() {
             </Text>
 
             <Text style={styles.balanceUpdated}>
-                Updated just now
+                {t('updatedJustNow')}
             </Text>
 
             <View style={styles.balanceDivider} />
@@ -449,7 +451,7 @@ export default function BalanceCard() {
 
                     <View>
                         <Text style={styles.summaryLabel}>
-                            Income
+                            {t('income')}
                         </Text>
                         <Text style={styles.summaryAmount}>
                             {formatCurrency(totalIncome)}
@@ -464,7 +466,7 @@ export default function BalanceCard() {
 
                     <View>
                         <Text style={styles.summaryLabel}>
-                            Expense
+                            {t('expense')}
                         </Text>
                         <Text style={styles.summaryAmount}>
                             {formatCurrency(totalExpense)}
@@ -476,21 +478,21 @@ export default function BalanceCard() {
             <View style={styles.actionButtons}>
                 <View style={styles.actionButtonsRow}>
                     <TouchableOpacity style={styles.actionButton} onPress={handleSyncWithTransactions}>
-                        <Text style={styles.actionButtonText}>Sync</Text>
+                        <Text style={styles.actionButtonText}>{t('sync')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionButton} onPress={handleEditBalance}>
-                        <Text style={styles.actionButtonText}>Edit</Text>
+                        <Text style={styles.actionButtonText}>{t('edit')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionButton} onPress={handleExportTransactions}>
-                        <Text style={styles.actionButtonText}>Export</Text>
+                        <Text style={styles.actionButtonText}>{t('export')}</Text>
                     </TouchableOpacity>
                 </View>
                 <View style={styles.actionButtonsRow}>
                     <TouchableOpacity style={styles.actionButton} onPress={handleImportTransactions}>
-                        <Text style={styles.actionButtonText}>Import</Text>
+                        <Text style={styles.actionButtonText}>{t('import')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionButton} onPress={handleExportBalances}>
-                        <Text style={styles.actionButtonText}>Balances</Text>
+                        <Text style={styles.actionButtonText}>{t('balances')}</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -508,9 +510,9 @@ export default function BalanceCard() {
             >
                 <View style={styles.modalContainer}>
                     <View style={styles.modalContent}>
-                        <Text style={styles.modalTitle}>Edit Monthly Balance</Text>
+                        <Text style={styles.modalTitle}>{t('edit')} {t('monthlyBalance')}</Text>
                         
-                        <Text style={styles.inputLabel}>Balance Amount</Text>
+                        <Text style={styles.inputLabel}>{t('amount')}</Text>
                         <TextInput
                             style={styles.input}
                             value={editBalance}
@@ -520,7 +522,7 @@ export default function BalanceCard() {
                             placeholderTextColor="#666"
                         />
 
-                        <Text style={styles.inputLabel}>Note (Optional)</Text>
+                        <Text style={styles.inputLabel}>{t('note')}</Text>
                         <TextInput
                             style={styles.input}
                             value={editNote}
@@ -540,7 +542,7 @@ export default function BalanceCard() {
                                 style={[styles.modalButton, styles.saveButton]}
                                 onPress={handleSaveBalance}
                             >
-                                <Text style={styles.buttonText}>Save</Text>
+                                <Text style={styles.buttonText}>{t('saveChanges')}</Text>
                             </TouchableOpacity>
                         </View>
                     </View>

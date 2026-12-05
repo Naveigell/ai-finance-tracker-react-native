@@ -1,8 +1,9 @@
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {useNavigation} from "@react-navigation/native";
+import {useNavigation, useRoute} from "@react-navigation/native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import React, {useState} from "react";
 import FeatureNotImplementedModal from "../components/FeatureNotImplementedModal.tsx";
+import {useTranslation} from 'react-i18next';
 
 const styles = StyleSheet.create({
     bottomNavigation: {
@@ -76,6 +77,8 @@ const BottomNavItem = ({
                            active = false,
                            onPress,
                        }: BottomNavItemProps) => {
+    const {t} = useTranslation();
+
     return (
         <TouchableOpacity
             style={styles.bottomItem}
@@ -96,7 +99,7 @@ const BottomNavItem = ({
                     active && styles.bottomLabelActive,
                 ]}
             >
-                {label}
+                {t(label)}
             </Text>
         </TouchableOpacity>
     );
@@ -104,22 +107,31 @@ const BottomNavItem = ({
 
 export default function AppNavigator() {
     const navigation = useNavigation();
+    const route = useRoute();
     const insets = useSafeAreaInsets();
     const [modalVisible, setModalVisible] = useState(false);
+
+    const getRouteName = () => {
+        return (route as any).name;
+    };
+
+    const currentRoute = getRouteName();
 
     return (
         <View style={[styles.bottomNavigation, {paddingBottom: insets.bottom}]}>
             <BottomNavItem
                 icon="⌂"
-                label="Home"
-                active
+                label="home"
+                active={currentRoute === 'Home'}
                 onPress={(): void => {
+                    navigation.navigate('Home' as never);
                 }}
             />
 
             <BottomNavItem
                 icon="▥"
-                label="Transactions"
+                label="transactions"
+                active={currentRoute === 'Transactions'}
                 onPress={(): void => {
                     navigation.navigate('Transactions' as never);
                 }}
@@ -136,7 +148,8 @@ export default function AppNavigator() {
 
             <BottomNavItem
                 icon="◔"
-                label="Analytics"
+                label="analytics"
+                active={currentRoute === 'Analytics'}
                 onPress={(): void => {
                     setModalVisible(true);
                 }}
@@ -144,7 +157,8 @@ export default function AppNavigator() {
 
             <BottomNavItem
                 icon="⚙"
-                label="Settings"
+                label="settings"
+                active={currentRoute === 'Settings'}
                 onPress={(): void => {
                     navigation.navigate('Settings' as never);
                 }}

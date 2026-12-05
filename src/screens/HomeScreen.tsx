@@ -19,8 +19,10 @@ import MonthlyBudget from "../components/MonthlyBudget.tsx";
 import {useFocusEffect, useNavigation} from "@react-navigation/native";
 import Header from "../components/Header.tsx";
 import {CategoryType, CategoryTypeHelper} from "../enums/category_type.ts";
+import {useTranslation} from 'react-i18next';
 
 const HomeScreen = () => {
+  const {t} = useTranslation();
   const [transactions, setTransactions] = useState<any[]>([]);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
@@ -206,14 +208,14 @@ const HomeScreen = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>
-              Recent Transactions
+              {t('recentTransactions')}
             </Text>
 
             <TouchableOpacity
                 onPress={() => navigation.navigate('Transactions')}
             >
               <Text style={styles.seeAll}>
-                See all
+                {t('seeAll')}
               </Text>
             </TouchableOpacity>
           </View>

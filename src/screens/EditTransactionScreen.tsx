@@ -16,6 +16,7 @@ import {Colors} from '../styles/colors';
 import {db} from '../database/database';
 import {replaceUnderscoreAndCapitalize} from "../helpers/strings.ts";
 import {CategoryTypeHelper} from "../enums/category_type.ts";
+import {useTranslation} from 'react-i18next';
 
 interface Category {
   id: number;
@@ -40,9 +41,8 @@ interface Transaction {
 }
 
 const EditTransactionScreen = ({navigation, route}: any) => {
+  const {t} = useTranslation();
   const transaction: Transaction = route.params.transaction;
-
-  console.log(transaction)
 
   const insets = useSafeAreaInsets();
 
@@ -110,8 +110,8 @@ const EditTransactionScreen = ({navigation, route}: any) => {
   const saveTransaction = async () => {
     if (!description.trim()) {
       Alert.alert(
-        'Error',
-        'Please enter transaction description',
+        t('success'),
+        t('pleaseEnterDescription'),
       );
       return;
     }
@@ -120,16 +120,16 @@ const EditTransactionScreen = ({navigation, route}: any) => {
 
     if (isNaN(amountNumber) || amountNumber <= 0) {
       Alert.alert(
-        'Error',
-        'Please enter a valid amount',
+        t('error'),
+        t('pleaseEnterValidAmount'),
       );
       return;
     }
 
     if (!selectedCategory) {
       Alert.alert(
-        'Error',
-        'Please select a category',
+        t('error'),
+        t('pleaseSelectCategory'),
       );
       return;
     }
@@ -160,8 +160,8 @@ const EditTransactionScreen = ({navigation, route}: any) => {
       );
 
       Alert.alert(
-        'Success',
-        'Transaction updated successfully',
+        t('success'),
+        t('transactionUpdated'),
         [
           {
             text: 'OK',
@@ -176,8 +176,8 @@ const EditTransactionScreen = ({navigation, route}: any) => {
       );
 
       Alert.alert(
-        'Error',
-        'Failed to update transaction',
+        t('error'),
+        t('failedToUpdate'),
       );
     } finally {
       setIsSaving(false);
@@ -220,8 +220,6 @@ const EditTransactionScreen = ({navigation, route}: any) => {
       ? `${(Number(transaction.predictionConfidence) * 100).toFixed(1)}%`
       : '-';
 
-  console.log(categories)
-
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
@@ -232,7 +230,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>
-          Edit Transaction
+          {t('editTransaction')}
         </Text>
 
         <View style={{width: 30}} />
@@ -247,7 +245,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         {/* Description */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Description *
+            {t('description')} *
           </Text>
 
           <TextInput
@@ -261,7 +259,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         {/* Amount */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Amount *
+            {t('amount')} *
           </Text>
 
           <TextInput
@@ -276,7 +274,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         {/* Transaction Date */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Transaction Date *
+            {t('transactionDate')} *
           </Text>
 
           <TouchableOpacity
@@ -309,7 +307,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         {/* Category */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Category *
+            {t('category')} *
           </Text>
 
           <View style={styles.categoryGrid}>
@@ -354,12 +352,12 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         {/* Prediction Information */}
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>
-            AI Prediction
+            {t('aiPrediction')}
           </Text>
 
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>
-              Category Type
+              {t('categoryType')}
             </Text>
 
             <Text style={styles.infoValue}>
@@ -369,7 +367,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
 
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>
-              Predicted Category
+              {t('predictedCategory')}
             </Text>
 
             <Text style={styles.infoValue}>
@@ -379,7 +377,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
 
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>
-              Confidence
+              {t('confidence')}
             </Text>
 
             <Text style={styles.infoValue}>
@@ -389,7 +387,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
 
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>
-              Source
+              {t('source')}
             </Text>
 
             <Text style={styles.infoValue}>
@@ -399,7 +397,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
 
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>
-              Transaction Date
+              {t('transactionDate')}
             </Text>
 
             <Text style={styles.infoValue}>
@@ -411,7 +409,7 @@ const EditTransactionScreen = ({navigation, route}: any) => {
         {/* Note */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Note (Optional)
+            {t('note')}
           </Text>
 
           <TextInput
@@ -437,8 +435,8 @@ const EditTransactionScreen = ({navigation, route}: any) => {
           disabled={isSaving}>
           <Text style={styles.saveButtonText}>
             {isSaving
-              ? 'Saving...'
-              : 'Save Changes'}
+              ? t('saving')
+              : t('saveChanges')}
           </Text>
         </TouchableOpacity>
       </ScrollView>

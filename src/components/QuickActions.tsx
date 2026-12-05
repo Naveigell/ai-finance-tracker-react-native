@@ -2,6 +2,7 @@ import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import React, {useState} from "react";
 import {useNavigation} from "@react-navigation/native";
 import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
+import {useTranslation} from 'react-i18next';
 
 const styles = StyleSheet.create({
     quickActions: {
@@ -59,6 +60,8 @@ const QuickAction = ({
     label,
     onPress,
 }: QuickActionProps) => {
+    const {t} = useTranslation();
+
     return (
         <TouchableOpacity
             style={styles.quickAction}
@@ -71,26 +74,27 @@ const QuickAction = ({
             </View>
 
             <Text style={styles.quickActionLabel}>
-                {label}
+                {t(label)}
             </Text>
         </TouchableOpacity>
     );
 };
 
 export default function QuickActions() {
+    const {t} = useTranslation();
     const navigation = useNavigation();
     const [modalVisible, setModalVisible] = useState(false);
 
     return (
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>
-                Quick Access
+                {t('quickAccess')}
             </Text>
 
             <View style={styles.quickActions}>
                 <QuickAction
                     icon="+"
-                    label="Add"
+                    label="add"
                     onPress={() => {
                         navigation.navigate('AddTransaction' as never);
                     }}
@@ -98,19 +102,19 @@ export default function QuickActions() {
 
                 <QuickAction
                     icon="↗"
-                    label="Transfer"
+                    label="transfer"
                     onPress={() => setModalVisible(true)}
                 />
 
                 <QuickAction
                     icon="▥"
-                    label="Analytics"
+                    label="analytics"
                     onPress={() => setModalVisible(true)}
                 />
 
                 <QuickAction
                     icon="✦"
-                    label="AI Insight"
+                    label="aiInsight"
                     onPress={() => setModalVisible(true)}
                 />
             </View>
