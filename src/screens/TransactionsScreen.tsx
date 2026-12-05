@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useTranslation} from 'react-i18next';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 import {Colors} from '../styles/colors.ts';
@@ -24,6 +25,7 @@ import {
 
 const TransactionsScreen = () => {
     const navigation = useNavigation<any>();
+    const {t} = useTranslation();
 
     const [transactions, setTransactions] = useState<any[]>([]);
     const [search, setSearch] = useState('');
@@ -273,7 +275,7 @@ const TransactionsScreen = () => {
                 </Text>
 
                 <Text style={styles.deleteActionText}>
-                    Delete
+                    {t('delete')}
                 </Text>
             </TouchableOpacity>
         );
@@ -365,7 +367,7 @@ const TransactionsScreen = () => {
                 </TouchableOpacity>
 
                 <Text style={styles.headerTitle}>
-                    Transactions
+                    {t('transactions')}
                 </Text>
 
                 <View style={styles.headerSpacer} />
@@ -380,7 +382,7 @@ const TransactionsScreen = () => {
                 <TextInput
                     value={search}
                     onChangeText={setSearch}
-                    placeholder="Search transaction..."
+                    placeholder={t('searchTransaction')}
                     placeholderTextColor="#969BA3"
                     style={styles.searchInput}
                     clearButtonMode="while-editing"
@@ -433,12 +435,11 @@ const TransactionsScreen = () => {
                         </View>
 
                         <Text style={styles.modalTitle}>
-                            Delete Transaction?
+                            {t('deleteTransactionTitle')}
                         </Text>
 
                         <Text style={styles.modalDescription}>
-                            Are you sure you want to delete
-                            this transaction?
+                            {t('deleteTransactionConfirmation')}
                         </Text>
 
                         {selectedTransaction && (
@@ -467,7 +468,7 @@ const TransactionsScreen = () => {
                                 onPress={closeDeleteModal}
                             >
                                 <Text style={styles.cancelButtonText}>
-                                    Cancel
+                                    {t('cancel')}
                                 </Text>
                             </TouchableOpacity>
 
@@ -480,7 +481,7 @@ const TransactionsScreen = () => {
                                         styles.confirmDeleteButtonText
                                     }
                                 >
-                                    Delete
+                                    {t('delete')}
                                 </Text>
                             </TouchableOpacity>
                         </View>
