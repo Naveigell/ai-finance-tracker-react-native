@@ -62,5 +62,20 @@ export const initializeDatabase = async () => {
         );
     `);
 
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS monthly_balances (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            year INTEGER NOT NULL,
+            month INTEGER NOT NULL,
+            balance REAL NOT NULL DEFAULT 0,
+            total_income REAL NOT NULL DEFAULT 0,
+            total_expense REAL NOT NULL DEFAULT 0,
+            note TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(year, month)
+        );
+    `);
+
     console.log('Database initialized');
 };

@@ -1,8 +1,21 @@
-import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {StyleSheet, Text, TouchableOpacity, View, Modal, TextInput, Alert} from "react-native";
 import React, {useCallback, useState} from "react";
 import {db} from "../database/database.ts";
 import {useFocusEffect} from "@react-navigation/native";
 import FeatureNotImplementedModal from "./FeatureNotImplementedModal.tsx";
+import {
+    getMonthlyBalanceByYearMonth,
+    syncMonthlyBalanceWithTransactions,
+    updateMonthlyBalance,
+    MonthlyBalance
+} from "../database/repository/monthlyBalanceRepository.ts";
+import {
+    exportTransactionsToCSV,
+    importTransactionsFromCSV,
+    exportMonthlyBalancesToCSV
+} from "../services/csvService.ts";
+import RNFS from 'react-native-fs';
+import {pick} from '@react-native-documents/picker';
 
 const styles = StyleSheet.create({
     balanceCard: {
@@ -10,6 +23,31 @@ const styles = StyleSheet.create({
         borderRadius: 24,
         padding: 22,
         marginBottom: 26,
+    },
+
+    monthSelector: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 15,
+    },
+
+    monthButton: {
+        backgroundColor: '#2A2D32',
+        paddingHorizontal: 15,
+        paddingVertical: 8,
+        borderRadius: 8,
+    },
+
+    monthButtonText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+    },
+
+    currentMonth: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: '600',
     },
 
     balanceHeader: {
@@ -87,6 +125,96 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         marginTop: 2,
     },
+
+    modalContainer: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    modalContent: {
+        backgroundColor: '#1E2126',
+        borderRadius: 20,
+        padding: 24,
+        width: '90%',
+        maxWidth: 400,
+    },
+
+    modalTitle: {
+        color: '#FFFFFF',
+        fontSize: 20,
+        fontWeight: '700',
+        marginBottom: 20,
+    },
+
+    input: {
+        backgroundColor: '#2A2D32',
+        borderRadius: 12,
+        padding: 15,
+        color: '#FFFFFF',
+        fontSize: 16,
+        marginBottom: 15,
+    },
+
+    inputLabel: {
+        color: '#A8ADB5',
+        fontSize: 14,
+        marginBottom: 8,
+    },
+
+    modalButtons: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginTop: 20,
+    },
+
+    modalButton: {
+        flex: 1,
+        padding: 15,
+        borderRadius: 12,
+        alignItems: 'center',
+    },
+
+    cancelButton: {
+        backgroundColor: '#2A2D32',
+        marginRight: 10,
+    },
+
+    saveButton: {
+        backgroundColor: '#4CAF50',
+        marginLeft: 10,
+    },
+
+    buttonText: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+
+    actionButtons: {
+        marginTop: 15,
+    },
+
+    actionButtonsRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 10,
+    },
+
+    actionButton: {
+        flex: 1,
+        backgroundColor: '#2A2D32',
+        padding: 12,
+        borderRadius: 10,
+        alignItems: 'center',
+        marginHorizontal: 4,
+    },
+
+    actionButtonText: {
+        color: '#FFFFFF',
+        fontSize: 12,
+    },
 });
 
 export default function BalanceCard() {
@@ -94,6 +222,11 @@ export default function BalanceCard() {
     const [totalExpense, setTotalExpense] = useState(0);
     const [balance, setBalance] = useState(0);
     const [modalVisible, setModalVisible] = useState(false);
+    const [editModalVisible, setEditModalVisible] = useState(false);
+    const [currentDate, setCurrentDate] = useState(new Date());
+    const [monthlyBalance, setMonthlyBalance] = useState<MonthlyBalance | null>(null);
+    const [editBalance, setEditBalance] = useState('');
+    const [editNote, setEditNote] = useState('');
 
     useFocusEffect(
         useCallback(() => {
@@ -101,37 +234,48 @@ export default function BalanceCard() {
 
             const fetchBalanceData = async () => {
                 try {
-                    const incomeResult = await db.execute(`
-                    SELECT SUM(t.amount) as total
-                    FROM transactions t
-                    JOIN categories c ON t.category_id = c.id
-                    JOIN category_types ct ON c.category_type_id = ct.id
-                    WHERE ct.name = 'pemasukan'
-                `);
+                    const year = currentDate.getFullYear();
+                    const month = currentDate.getMonth() + 1;
 
-                    const expenseResult = await db.execute(`
-                    SELECT SUM(t.amount) as total
-                    FROM transactions t
-                    JOIN categories c ON t.category_id = c.id
-                    JOIN category_types ct ON c.category_type_id = ct.id
-                    WHERE ct.name = 'pengeluaran'
-                `);
+                    const monthlyData = await getMonthlyBalanceByYearMonth(year, month);
+                    
+                    if (monthlyData && isMounted) {
+                        setMonthlyBalance(monthlyData);
+                        setTotalIncome(monthlyData.total_income);
+                        setTotalExpense(monthlyData.total_expense);
+                        setBalance(monthlyData.balance);
+                    } else {
+                        const incomeResult = await db.execute(`
+                        SELECT SUM(t.amount) as total
+                        FROM transactions t
+                        JOIN categories c ON t.category_id = c.id
+                        JOIN category_types ct ON c.category_type_id = ct.id
+                        WHERE ct.name = 'pemasukan'
+                        AND strftime('%Y', t.transaction_date) = ?
+                        AND strftime('%m', t.transaction_date) = ?
+                    `, [String(year), String(month).padStart(2, '0')]);
 
-                    console.log('Income result:', incomeResult.rows);
-                    console.log('Expense result:', expenseResult.rows);
+                        const expenseResult = await db.execute(`
+                        SELECT SUM(t.amount) as total
+                        FROM transactions t
+                        JOIN categories c ON t.category_id = c.id
+                        JOIN category_types ct ON c.category_type_id = ct.id
+                        WHERE ct.name = 'pengeluaran'
+                        AND strftime('%Y', t.transaction_date) = ?
+                        AND strftime('%m', t.transaction_date) = ?
+                    `, [String(year), String(month).padStart(2, '0')]);
 
-                    let income = incomeResult.rows?.[0]?.total || 0;
-                    let expense = expenseResult.rows?.[0]?.total || 0;
+                        let income = incomeResult.rows?.[0]?.total || 0;
+                        let expense = expenseResult.rows?.[0]?.total || 0;
 
-                    income  = Number(income);
-                    expense = Number(expense);
+                        income = Number(income);
+                        expense = Number(expense);
 
-                    console.log('Calculated income:', income, 'expense:', expense);
-
-                    if (isMounted) {
-                        setTotalIncome(income);
-                        setTotalExpense(expense);
-                        setBalance(income - expense);
+                        if (isMounted) {
+                            setTotalIncome(income);
+                            setTotalExpense(expense);
+                            setBalance(income - expense);
+                        }
                     }
                 } catch (error) {
                     console.error('Error fetching balance data:', error);
@@ -143,7 +287,7 @@ export default function BalanceCard() {
             return () => {
                 isMounted = false;
             };
-        }, [])
+        }, [currentDate])
     );
 
 
@@ -151,10 +295,136 @@ export default function BalanceCard() {
         return `Rp ${Math.abs(amount).toLocaleString('id-ID')}`;
     };
 
+    const getMonthName = (date: Date) => {
+        return date.toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+    };
+
+    const handlePreviousMonth = () => {
+        const newDate = new Date(currentDate);
+        newDate.setMonth(newDate.getMonth() - 1);
+        setCurrentDate(newDate);
+    };
+
+    const handleNextMonth = () => {
+        const newDate = new Date(currentDate);
+        newDate.setMonth(newDate.getMonth() + 1);
+        setCurrentDate(newDate);
+    };
+
+    const handleSyncWithTransactions = async () => {
+        try {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth() + 1;
+            const synced = await syncMonthlyBalanceWithTransactions(year, month);
+            setMonthlyBalance(synced);
+            setTotalIncome(synced.total_income);
+            setTotalExpense(synced.total_expense);
+            setBalance(synced.balance);
+            Alert.alert('Success', 'Monthly balance synced with transactions');
+        } catch (error) {
+            console.error('Error syncing balance:', error);
+            Alert.alert('Error', 'Failed to sync balance with transactions');
+        }
+    };
+
+    const handleEditBalance = () => {
+        setEditBalance(String(balance));
+        setEditNote(monthlyBalance?.note || '');
+        setEditModalVisible(true);
+    };
+
+    const handleSaveBalance = async () => {
+        try {
+            if (!monthlyBalance) {
+                Alert.alert('Error', 'No monthly balance record found');
+                return;
+            }
+
+            const newBalance = parseFloat(editBalance);
+            if (isNaN(newBalance)) {
+                Alert.alert('Error', 'Invalid balance amount');
+                return;
+            }
+
+            const updated = await updateMonthlyBalance(monthlyBalance.id!, {
+                balance: newBalance,
+                note: editNote,
+            });
+
+            if (updated) {
+                setMonthlyBalance(updated);
+                setBalance(updated.balance);
+                setEditModalVisible(false);
+                Alert.alert('Success', 'Balance updated successfully');
+            }
+        } catch (error) {
+            console.error('Error updating balance:', error);
+            Alert.alert('Error', 'Failed to update balance');
+        }
+    };
+
+    const handleExportTransactions = async () => {
+        try {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth() + 1;
+            const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
+            const endDate = `${year}-${String(month).padStart(2, '0')}-31`;
+
+            const filePath = await exportTransactionsToCSV(startDate, endDate);
+            Alert.alert('Export Successful', `File saved to: ${filePath}`);
+        } catch (error: any) {
+            console.error('Error exporting:', error);
+            Alert.alert('Export Failed', error.message || 'Failed to export transactions');
+        }
+    };
+
+    const handleImportTransactions = async () => {
+        try {
+            const result = await pick({
+                allowMultipleSelection: false,
+                type: ['text/csv'],
+            });
+
+            const filePath = result[0].uri;
+            const importedCount = await importTransactionsFromCSV(filePath);
+            Alert.alert('Import Successful', `${importedCount} transactions imported`);
+            
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth() + 1;
+            await syncMonthlyBalanceWithTransactions(year, month);
+        } catch (error: any) {
+            if (error?.code === 'CANCELLED') {
+                return;
+            }
+            console.error('Error importing:', error);
+            Alert.alert('Import Failed', error.message || 'Failed to import transactions');
+        }
+    };
+
+    const handleExportBalances = async () => {
+        try {
+            const filePath = await exportMonthlyBalancesToCSV();
+            Alert.alert('Export Successful', `File saved to: ${filePath}`);
+        } catch (error: any) {
+            console.error('Error exporting balances:', error);
+            Alert.alert('Export Failed', error.message || 'Failed to export monthly balances');
+        }
+    };
+
     return (
         <View style={styles.balanceCard}>
+            <View style={styles.monthSelector}>
+                <TouchableOpacity style={styles.monthButton} onPress={handlePreviousMonth}>
+                    <Text style={styles.monthButtonText}>←</Text>
+                </TouchableOpacity>
+                <Text style={styles.currentMonth}>{getMonthName(currentDate)}</Text>
+                <TouchableOpacity style={styles.monthButton} onPress={handleNextMonth}>
+                    <Text style={styles.monthButtonText}>→</Text>
+                </TouchableOpacity>
+            </View>
+
             <View style={styles.balanceHeader}>
-                <Text style={styles.balanceLabel}>Total Balance</Text>
+                <Text style={styles.balanceLabel}>Monthly Balance</Text>
 
                 <TouchableOpacity onPress={() => setModalVisible(true)}>
                     <Text style={styles.eyeIcon}>◉</Text>
@@ -203,10 +473,79 @@ export default function BalanceCard() {
                 </View>
             </View>
 
+            <View style={styles.actionButtons}>
+                <View style={styles.actionButtonsRow}>
+                    <TouchableOpacity style={styles.actionButton} onPress={handleSyncWithTransactions}>
+                        <Text style={styles.actionButtonText}>Sync</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionButton} onPress={handleEditBalance}>
+                        <Text style={styles.actionButtonText}>Edit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionButton} onPress={handleExportTransactions}>
+                        <Text style={styles.actionButtonText}>Export</Text>
+                    </TouchableOpacity>
+                </View>
+                <View style={styles.actionButtonsRow}>
+                    <TouchableOpacity style={styles.actionButton} onPress={handleImportTransactions}>
+                        <Text style={styles.actionButtonText}>Import</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionButton} onPress={handleExportBalances}>
+                        <Text style={styles.actionButtonText}>Balances</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+
             <FeatureNotImplementedModal
                 visible={modalVisible}
                 onClose={() => setModalVisible(false)}
             />
+
+            <Modal
+                visible={editModalVisible}
+                transparent
+                animationType="slide"
+                onRequestClose={() => setEditModalVisible(false)}
+            >
+                <View style={styles.modalContainer}>
+                    <View style={styles.modalContent}>
+                        <Text style={styles.modalTitle}>Edit Monthly Balance</Text>
+                        
+                        <Text style={styles.inputLabel}>Balance Amount</Text>
+                        <TextInput
+                            style={styles.input}
+                            value={editBalance}
+                            onChangeText={setEditBalance}
+                            keyboardType="numeric"
+                            placeholder="Enter balance"
+                            placeholderTextColor="#666"
+                        />
+
+                        <Text style={styles.inputLabel}>Note (Optional)</Text>
+                        <TextInput
+                            style={styles.input}
+                            value={editNote}
+                            onChangeText={setEditNote}
+                            placeholder="Add a note"
+                            placeholderTextColor="#666"
+                        />
+
+                        <View style={styles.modalButtons}>
+                            <TouchableOpacity
+                                style={[styles.modalButton, styles.cancelButton]}
+                                onPress={() => setEditModalVisible(false)}
+                            >
+                                <Text style={styles.buttonText}>Cancel</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.modalButton, styles.saveButton]}
+                                onPress={handleSaveBalance}
+                            >
+                                <Text style={styles.buttonText}>Save</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </View>
     );
 }
