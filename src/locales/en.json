@@ -71,6 +71,8 @@
     "aiInsight": "AI Insight",
     "featureNotImplemented": "Feature Not Implemented",
     "featureUnderDevelopment": "This feature is currently under development and will be available soon.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "noTransactions": "No transactions yet",
+    "noTransactionsDescription": "Add your first transaction to start tracking your finances"
   }
 }

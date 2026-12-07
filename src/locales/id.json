@@ -71,6 +71,8 @@
     "aiInsight": "Wawasan AI",
     "featureNotImplemented": "Fitur Belum Tersedia",
     "featureUnderDevelopment": "Fitur ini sedang dalam pengembangan dan akan segera tersedia.",
-    "gotIt": "Mengerti"
+    "gotIt": "Mengerti",
+    "noTransactions": "Belum ada transaksi",
+    "noTransactionsDescription": "Tambahkan transaksi pertama Anda untuk mulai melacak keuangan"
   }
 }

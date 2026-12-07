@@ -221,48 +221,60 @@ const HomeScreen = () => {
           </View>
 
           <View style={styles.transactionCard}>
-            {transactions.map((transaction, index) => (
-              <TouchableOpacity
-                key={transaction.id}
-                style={[
-                  styles.transaction,
-                  index !== transactions.length - 1 &&
-                    styles.transactionBorder,
-                ]}
-                onPress={() => {
-                  navigation.navigate('EditTransaction', {transaction});
-                }}
-              >
-                <View style={[styles.transactionIcon, {backgroundColor: transaction.iconBackground}]}>
-                  <Text style={styles.transactionEmoji}>
-                    {transaction.icon}
-                  </Text>
-                </View>
-
-                <View style={styles.transactionInfo}>
-                  <Text style={styles.transactionTitle}>
-                    {transaction.title}
-                  </Text>
-
-                  <Text style={styles.transactionDate}>
-                    {transaction.category} •{' '}
-                    {transaction.date}
-                  </Text>
-                </View>
-
-                <Text
-                  style={[
-                    styles.transactionAmount,
-                    transaction.amount > 0
-                      ? styles.incomeText
-                      : styles.expenseText,
-                  ]}
-                >
-                  {transaction.amount > 0 ? '+' : '-'}
-                  {formatCurrency(transaction.amount)}
+            {transactions.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateIcon}>📝</Text>
+                <Text style={styles.emptyStateTitle}>
+                  {t('noTransactions')}
                 </Text>
-              </TouchableOpacity>
-            ))}
+                <Text style={styles.emptyStateDescription}>
+                  {t('noTransactionsDescription')}
+                </Text>
+              </View>
+            ) : (
+              transactions.map((transaction, index) => (
+                <TouchableOpacity
+                  key={transaction.id}
+                  style={[
+                    styles.transaction,
+                    index !== transactions.length - 1 &&
+                      styles.transactionBorder,
+                  ]}
+                  onPress={() => {
+                    navigation.navigate('EditTransaction', {transaction});
+                  }}
+                >
+                  <View style={[styles.transactionIcon, {backgroundColor: transaction.iconBackground}]}>
+                    <Text style={styles.transactionEmoji}>
+                      {transaction.icon}
+                    </Text>
+                  </View>
+
+                  <View style={styles.transactionInfo}>
+                    <Text style={styles.transactionTitle}>
+                      {transaction.title}
+                    </Text>
+
+                    <Text style={styles.transactionDate}>
+                      {transaction.category} •{' '}
+                      {transaction.date}
+                    </Text>
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.transactionAmount,
+                      transaction.amount > 0
+                        ? styles.incomeText
+                        : styles.expenseText,
+                    ]}
+                  >
+                    {transaction.amount > 0 ? '+' : '-'}
+                    {formatCurrency(transaction.amount)}
+                  </Text>
+                </TouchableOpacity>
+              ))
+            )}
           </View>
         </View>
       </ScrollView>
@@ -372,6 +384,33 @@ const styles = StyleSheet.create({
 
   expenseText: {
     color: Colors.expense,
+  },
+
+  /* Empty State */
+
+  emptyState: {
+    paddingVertical: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  emptyStateIcon: {
+    fontSize: 48,
+    marginBottom: 12,
+  },
+
+  emptyStateTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#17191C',
+    marginBottom: 8,
+  },
+
+  emptyStateDescription: {
+    fontSize: 13,
+    color: '#969BA3',
+    textAlign: 'center',
+    paddingHorizontal: 20,
   },
 });
 
