@@ -87,6 +87,21 @@
     "failedToSaveTransaction": "Failed to save transaction",
     "addANote": "Add a note",
     "predicting": "Predicting...",
-    "saveTransaction": "Save Transaction"
+    "saveTransaction": "Save Transaction",
+    "filter": "Filter",
+    "dateRange": "Date Range",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "applyFilter": "Apply Filter",
+    "clearFilter": "Clear Filter",
+    "allTime": "All Time",
+    "thisMonth": "This Month",
+    "lastMonth": "Last Month",
+    "last7Days": "Last 7 Days",
+    "last30Days": "Last 30 Days",
+    "selectDate": "Select Date",
+    "noTransactionsFound": "No transactions found",
+    "noTransactionsMatch": "No transaction matches \"{{search}}\"",
+    "youHaveNoTransactions": "You have no transactions yet"
   }
 }

@@ -87,6 +87,21 @@
     "failedToSaveTransaction": "Gagal menyimpan transaksi",
     "addANote": "Tambahkan catatan",
     "predicting": "Memprediksi...",
-    "saveTransaction": "Simpan Transaksi"
+    "saveTransaction": "Simpan Transaksi",
+    "filter": "Filter",
+    "dateRange": "Rentang Tanggal",
+    "startDate": "Tanggal Mulai",
+    "endDate": "Tanggal Akhir",
+    "applyFilter": "Terapkan Filter",
+    "clearFilter": "Hapus Filter",
+    "allTime": "Semua Waktu",
+    "thisMonth": "Bulan Ini",
+    "lastMonth": "Bulan Lalu",
+    "last7Days": "7 Hari Terakhir",
+    "last30Days": "30 Hari Terakhir",
+    "selectDate": "Pilih Tanggal",
+    "noTransactionsFound": "Tidak ada transaksi ditemukan",
+    "noTransactionsMatch": "Tidak ada transaksi yang cocok dengan \"{{search}}\"",
+    "youHaveNoTransactions": "Anda belum memiliki transaksi"
   }
 }

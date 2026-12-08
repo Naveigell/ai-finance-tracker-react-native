@@ -10,7 +10,9 @@ import {
     TextInput,
     TouchableOpacity,
     View,
+    ScrollView,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
@@ -33,6 +35,12 @@ const TransactionsScreen = () => {
     const [deleteModalVisible, setDeleteModalVisible] = useState(false);
     const [selectedTransaction, setSelectedTransaction] =
         useState<any>(null);
+
+    const [filterModalVisible, setFilterModalVisible] = useState(false);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [showStartPicker, setShowStartPicker] = useState(false);
+    const [showEndPicker, setShowEndPicker] = useState(false);
 
     useFocusEffect(
         useCallback(() => {
@@ -251,12 +259,122 @@ const TransactionsScreen = () => {
         }
     };
 
-    const filteredTransactions = transactions.filter(
-        transaction =>
-            transaction.description
-                ?.toLowerCase()
-                .includes(search.toLowerCase()),
-    );
+    const filteredTransactions = transactions.filter(transaction => {
+        const matchesSearch = transaction.description
+            ?.toLowerCase()
+            .includes(search.toLowerCase());
+
+        if (!startDate && !endDate) {
+            return matchesSearch;
+        }
+
+        const transactionDate = new Date(transaction.transactionDate);
+        const matchesStartDate = !startDate || transactionDate >= startDate;
+        const matchesEndDate = !endDate || transactionDate <= endDate;
+
+        return matchesSearch && matchesStartDate && matchesEndDate;
+    });
+
+    const setPresetRange = (preset: string) => {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        switch (preset) {
+            case 'allTime':
+                setStartDate(null);
+                setEndDate(null);
+                break;
+            case 'thisMonth':
+                setStartDate(new Date(now.getFullYear(), now.getMonth(), 1));
+                setEndDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+                break;
+            case 'lastMonth':
+                setStartDate(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+                setEndDate(new Date(now.getFullYear(), now.getMonth(), 0));
+                break;
+            case 'last7Days':
+                const sevenDaysAgo = new Date(today);
+                sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                setStartDate(sevenDaysAgo);
+                setEndDate(today);
+                break;
+            case 'last30Days':
+                const thirtyDaysAgo = new Date(today);
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                setStartDate(thirtyDaysAgo);
+                setEndDate(today);
+                break;
+        }
+    };
+
+    const getActivePreset = () => {
+        if (!startDate && !endDate) return 'allTime';
+
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const thisMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+        // Normalize dates (ignoring time)
+        const normalizeDate = (date: Date) => {
+            return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        };
+
+        const normalizedStart = startDate ? normalizeDate(startDate) : null;
+        const normalizedEnd = endDate ? normalizeDate(endDate) : null;
+
+        if (normalizedStart && normalizedEnd) {
+            // Determine actual start and end (handle flipped dates)
+            const actualStart = normalizedStart.getTime() < normalizedEnd.getTime() ? normalizedStart : normalizedEnd;
+            const actualEnd = normalizedStart.getTime() < normalizedEnd.getTime() ? normalizedEnd : normalizedStart;
+
+            // Calculate day difference
+            const dayDiff = Math.round((actualEnd.getTime() - actualStart.getTime()) / (1000 * 60 * 60 * 24));
+
+            // Check this month
+            if (actualStart.getTime() === thisMonthStart.getTime() &&
+                actualEnd.getTime() === thisMonthEnd.getTime()) {
+                return 'thisMonth';
+            }
+            // Check last month
+            if (actualStart.getTime() === lastMonthStart.getTime() &&
+                actualEnd.getTime() === lastMonthEnd.getTime()) {
+                return 'lastMonth';
+            }
+            // Check last 7 days (by duration)
+            if (dayDiff === 7) {
+                return 'last7Days';
+            }
+            // Check last 30 days (by duration)
+            if (dayDiff === 30) {
+                return 'last30Days';
+            }
+        }
+
+        return null;
+    };
+
+    const clearFilter = () => {
+        setStartDate(null);
+        setEndDate(null);
+        setFilterModalVisible(false);
+    };
+
+    const applyFilter = () => {
+        setFilterModalVisible(false);
+    };
+
+    const formatDate = (date: Date) => {
+        return date.toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+        });
+    };
+
+    const activePreset = getActivePreset();
 
     /**
      * Right side shown when swiping left
@@ -370,7 +488,20 @@ const TransactionsScreen = () => {
                     {t('transactions')}
                 </Text>
 
-                <View style={styles.headerSpacer} />
+                <TouchableOpacity
+                    style={[
+                        styles.filterButton,
+                        (startDate || endDate) && styles.filterButtonActive,
+                    ]}
+                    onPress={() => setFilterModalVisible(true)}
+                >
+                    <Text style={[
+                        styles.filterButtonText,
+                        (startDate || endDate) && styles.filterButtonTextActive,
+                    ]}>
+                        {t('filter')}
+                    </Text>
+                </TouchableOpacity>
             </View>
 
             {/* Search */}
@@ -407,13 +538,13 @@ const TransactionsScreen = () => {
                         </Text>
 
                         <Text style={styles.emptyTitle}>
-                            No transactions found
+                            {t('noTransactionsFound')}
                         </Text>
 
                         <Text style={styles.emptyDescription}>
                             {search
-                                ? `No transaction matches "${search}"`
-                                : 'You have no transactions yet'}
+                                ? t('noTransactionsMatch', {search})
+                                : t('youHaveNoTransactions')}
                         </Text>
                     </View>
                 }
@@ -488,6 +619,128 @@ const TransactionsScreen = () => {
                     </View>
                 </View>
             </Modal>
+
+            {/* Date Filter Modal */}
+            <Modal
+                visible={filterModalVisible}
+                transparent
+                animationType="slide"
+                onRequestClose={() => setFilterModalVisible(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.filterModalContainer}>
+                        <View style={styles.filterModalHeader}>
+                            <Text style={styles.filterModalTitle}>
+                                {t('dateRange')}
+                            </Text>
+                            <TouchableOpacity
+                                onPress={() => setFilterModalVisible(false)}
+                            >
+                                <Text style={styles.closeModalText}>✕</Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        <ScrollView style={styles.filterModalContent}>
+                            {/* Preset Ranges */}
+                            <Text style={styles.filterSectionTitle}>
+                                {t('filter')}
+                            </Text>
+                            <View style={styles.presetButtons}>
+                                {['allTime', 'thisMonth', 'lastMonth', 'last7Days', 'last30Days'].map(preset => (
+                                    <TouchableOpacity
+                                        key={preset}
+                                        style={[
+                                            styles.presetButton,
+                                            activePreset === preset && styles.presetButtonActive,
+                                        ]}
+                                        onPress={() => setPresetRange(preset)}
+                                    >
+                                        <Text style={[
+                                            styles.presetButtonText,
+                                            activePreset === preset && styles.presetButtonTextActive,
+                                        ]}>
+                                            {t(preset)}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+
+                            {/* Custom Date Range */}
+                            <Text style={styles.filterSectionTitle}>
+                                {t('dateRange')}
+                            </Text>
+
+                            <TouchableOpacity
+                                style={styles.dateInput}
+                                onPress={() => setShowStartPicker(true)}
+                            >
+                                <Text style={styles.dateInputLabel}>
+                                    {t('startDate')}
+                                </Text>
+                                <Text style={styles.dateInputValue}>
+                                    {startDate ? formatDate(startDate) : t('selectDate')}
+                                </Text>
+                            </TouchableOpacity>
+
+                            {showStartPicker && (
+                                <DateTimePicker
+                                    value={startDate || new Date()}
+                                    mode="date"
+                                    display="default"
+                                    onChange={(event, date) => {
+                                        setShowStartPicker(false);
+                                        if (date) setStartDate(date);
+                                    }}
+                                />
+                            )}
+
+                            <TouchableOpacity
+                                style={styles.dateInput}
+                                onPress={() => setShowEndPicker(true)}
+                            >
+                                <Text style={styles.dateInputLabel}>
+                                    {t('endDate')}
+                                </Text>
+                                <Text style={styles.dateInputValue}>
+                                    {endDate ? formatDate(endDate) : t('selectDate')}
+                                </Text>
+                            </TouchableOpacity>
+
+                            {showEndPicker && (
+                                <DateTimePicker
+                                    value={endDate || new Date()}
+                                    mode="date"
+                                    display="default"
+                                    onChange={(event, date) => {
+                                        setShowEndPicker(false);
+                                        if (date) setEndDate(date);
+                                    }}
+                                />
+                            )}
+                        </ScrollView>
+
+                        <View style={styles.filterModalButtons}>
+                            <TouchableOpacity
+                                style={styles.clearFilterButton}
+                                onPress={clearFilter}
+                            >
+                                <Text style={styles.clearFilterButtonText}>
+                                    {t('clearFilter')}
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.applyFilterButton}
+                                onPress={applyFilter}
+                            >
+                                <Text style={styles.applyFilterButtonText}>
+                                    {t('applyFilter')}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 };
@@ -532,6 +785,30 @@ const styles = StyleSheet.create({
 
     headerSpacer: {
         width: 40,
+    },
+
+    filterButton: {
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 8,
+        backgroundColor: '#F1F2F4',
+        borderWidth: 1,
+        borderColor: 'transparent',
+    },
+
+    filterButtonActive: {
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
+    },
+
+    filterButtonText: {
+        color: '#555B63',
+        fontSize: 13,
+        fontWeight: '600',
+    },
+
+    filterButtonTextActive: {
+        color: '#FFFFFF',
     },
 
     /* Search */
@@ -781,6 +1058,145 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: 13,
         fontWeight: '700',
+    },
+
+    /* Filter Modal */
+
+    filterModalContainer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: Colors.surface,
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        maxHeight: '80%',
+    },
+
+    filterModalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 24,
+        paddingVertical: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F1F3',
+    },
+
+    filterModalTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#17191C',
+    },
+
+    closeModalText: {
+        fontSize: 24,
+        color: '#969BA3',
+    },
+
+    filterModalContent: {
+        paddingHorizontal: 24,
+        paddingVertical: 20,
+    },
+
+    filterSectionTitle: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#17191C',
+        marginBottom: 12,
+    },
+
+    presetButtons: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 24,
+    },
+
+    presetButton: {
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderRadius: 20,
+        backgroundColor: '#F1F2F4',
+        borderWidth: 1,
+        borderColor: 'transparent',
+    },
+
+    presetButtonActive: {
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
+    },
+
+    presetButtonText: {
+        fontSize: 13,
+        fontWeight: '500',
+        color: '#555B63',
+    },
+
+    presetButtonTextActive: {
+        color: '#FFFFFF',
+    },
+
+    dateInput: {
+        backgroundColor: '#F7F8F9',
+        borderRadius: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        marginBottom: 12,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+
+    dateInputLabel: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#555B63',
+    },
+
+    dateInputValue: {
+        fontSize: 14,
+        color: Colors.primary,
+        fontWeight: '500',
+    },
+
+    filterModalButtons: {
+        flexDirection: 'row',
+        gap: 12,
+        paddingHorizontal: 24,
+        paddingVertical: 20,
+        borderTopWidth: 1,
+        borderTopColor: '#F0F1F3',
+    },
+
+    clearFilterButton: {
+        flex: 1,
+        height: 48,
+        borderRadius: 12,
+        backgroundColor: '#F1F2F4',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    clearFilterButtonText: {
+        color: '#555B63',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+
+    applyFilterButton: {
+        flex: 1,
+        height: 48,
+        borderRadius: 12,
+        backgroundColor: Colors.primary,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    applyFilterButtonText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+        fontWeight: '600',
     },
 });
 

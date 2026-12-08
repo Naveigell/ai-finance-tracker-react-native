@@ -19,6 +19,7 @@ import {useTranslation} from 'react-i18next';
 import {changeLanguage, getCurrentLanguage} from '../i18n';
 
 const SETTINGS_KEY = 'app_mode_settings';
+const APP_VERSION = '0.1.1';
 
 type AppMode = 'online' | 'offline';
 
@@ -154,7 +155,7 @@ const SettingsScreen = () => {
           <View style={styles.card}>
             <View style={styles.aboutRow}>
               <Text style={styles.aboutLabel}>{t('version')}</Text>
-              <Text style={styles.aboutValue}>1.0.0</Text>
+              <Text style={styles.aboutValue}>{APP_VERSION}</Text>
             </View>
           </View>
         </View>
