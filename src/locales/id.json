@@ -73,6 +73,20 @@
     "featureUnderDevelopment": "Fitur ini sedang dalam pengembangan dan akan segera tersedia.",
     "gotIt": "Mengerti",
     "noTransactions": "Belum ada transaksi",
-    "noTransactionsDescription": "Tambahkan transaksi pertama Anda untuk mulai melacak keuangan"
+    "noTransactionsDescription": "Tambahkan transaksi pertama Anda untuk mulai melacak keuangan",
+    "addTransaction": "Tambah Transaksi",
+    "enterDescription": "Masukkan deskripsi",
+    "pleaseEnterDescriptionFirst": "Silakan masukkan deskripsi terlebih dahulu",
+    "predictionError": "Error Prediksi",
+    "categoryNotFound": "Kategori \"{{category}}\" tidak ditemukan dalam database.",
+    "failedToProcessTransaction": "Gagal memproses transaksi.",
+    "amountNotFound": "Jumlah Tidak Ditemukan",
+    "pleaseIncludeAmount": "Silakan sertakan jumlah dalam deskripsi.\n\nContoh: beli ayam goreng 15k",
+    "transactionSavedSuccessfully": "Transaksi berhasil disimpan",
+    "ok": "OK",
+    "failedToSaveTransaction": "Gagal menyimpan transaksi",
+    "addANote": "Tambahkan catatan",
+    "predicting": "Memprediksi...",
+    "saveTransaction": "Simpan Transaksi"
   }
 }

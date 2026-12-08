@@ -16,6 +16,7 @@ import {predictTransactionCategory} from '../services/predictionService';
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {findCategoryByPrediction} from "../database/repository/categoryRepository.ts";
 import {v4 as uuidV4} from "react-native-uuid/dist/v4";
+import {useTranslation} from 'react-i18next';
 
 interface Category {
   id: number;
@@ -24,6 +25,7 @@ interface Category {
 }
 
 const AddTransactionScreen = ({navigation}: any) => {
+  const {t} = useTranslation();
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -62,7 +64,7 @@ const AddTransactionScreen = ({navigation}: any) => {
 
   const predictCategory = async () => {
     if (!description.trim()) {
-      Alert.alert('Error', 'Please enter description first');
+      Alert.alert(t('error'), t('pleaseEnterDescriptionFirst'));
       return null;
     }
 
@@ -81,8 +83,8 @@ const AddTransactionScreen = ({navigation}: any) => {
 
       if (!category) {
         Alert.alert(
-            'Prediction Error',
-            `Category "${result.prediction}" was not found in database.`,
+            t('predictionError'),
+            t('categoryNotFound', {category: result.prediction}),
         );
 
         return null;
@@ -111,8 +113,8 @@ const AddTransactionScreen = ({navigation}: any) => {
       console.error('Prediction error:', error);
 
       Alert.alert(
-          'Prediction Error',
-          'Failed to process transaction.',
+          t('predictionError'),
+          t('failedToProcessTransaction'),
       );
 
       return null;
@@ -124,8 +126,8 @@ const AddTransactionScreen = ({navigation}: any) => {
   const saveTransaction = async () => {
     if (!description.trim()) {
       Alert.alert(
-          'Error',
-          'Please enter transaction description',
+          t('error'),
+          t('pleaseEnterDescription'),
       );
       return;
     }
@@ -139,8 +141,8 @@ const AddTransactionScreen = ({navigation}: any) => {
 
       if (result.extractedMoney === null) {
         Alert.alert(
-            'Amount Not Found',
-            'Please include the amount in the description.\n\nExample: beli ayam goreng 15k',
+            t('amountNotFound'),
+            t('pleaseIncludeAmount'),
         );
 
         return;
@@ -175,11 +177,11 @@ const AddTransactionScreen = ({navigation}: any) => {
       );
 
       Alert.alert(
-          'Success',
-          'Transaction saved successfully',
+          t('success'),
+          t('transactionSavedSuccessfully'),
           [
             {
-              text: 'OK',
+              text: t('ok'),
               onPress: () => navigation.goBack(),
             },
           ],
@@ -188,8 +190,8 @@ const AddTransactionScreen = ({navigation}: any) => {
       console.error('Error saving transaction:', error);
 
       Alert.alert(
-          'Error',
-          'Failed to save transaction',
+          t('error'),
+          t('failedToSaveTransaction'),
       );
     }
   };
@@ -200,7 +202,7 @@ const AddTransactionScreen = ({navigation}: any) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.backButton}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Transaction</Text>
+        <Text style={styles.headerTitle}>{t('addTransaction')}</Text>
         <View style={{width: 30}} />
       </View>
 
@@ -209,10 +211,10 @@ const AddTransactionScreen = ({navigation}: any) => {
       }]}>
         {/* Description */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Description *</Text>
+          <Text style={styles.label}>{t('description')} *</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter description"
+            placeholder={t('enterDescription')}
             value={description}
             onChangeText={setDescription}
           />
@@ -263,10 +265,10 @@ const AddTransactionScreen = ({navigation}: any) => {
 
         {/* Note */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Note (Optional)</Text>
+          <Text style={styles.label}>{t('note')}</Text>
           <TextInput
             style={[styles.input, styles.textArea]}
-            placeholder="Add a note"
+            placeholder={t('addANote')}
             value={note}
             onChangeText={setNote}
             multiline
@@ -281,7 +283,7 @@ const AddTransactionScreen = ({navigation}: any) => {
             disabled={isPredicting}
         >
           <Text style={styles.saveButtonText}>
-            {isPredicting ? 'Predicting...' : 'Save Transaction'}
+            {isPredicting ? t('predicting') : t('saveTransaction')}
           </Text>
         </TouchableOpacity>
       </ScrollView>

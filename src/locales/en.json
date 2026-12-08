@@ -73,6 +73,20 @@
     "featureUnderDevelopment": "This feature is currently under development and will be available soon.",
     "gotIt": "Got it",
     "noTransactions": "No transactions yet",
-    "noTransactionsDescription": "Add your first transaction to start tracking your finances"
+    "noTransactionsDescription": "Add your first transaction to start tracking your finances",
+    "addTransaction": "Add Transaction",
+    "enterDescription": "Enter description",
+    "pleaseEnterDescriptionFirst": "Please enter description first",
+    "predictionError": "Prediction Error",
+    "categoryNotFound": "Category \"{{category}}\" was not found in database.",
+    "failedToProcessTransaction": "Failed to process transaction.",
+    "amountNotFound": "Amount Not Found",
+    "pleaseIncludeAmount": "Please include the amount in the description.\n\nExample: beli ayam goreng 15k",
+    "transactionSavedSuccessfully": "Transaction saved successfully",
+    "ok": "OK",
+    "failedToSaveTransaction": "Failed to save transaction",
+    "addANote": "Add a note",
+    "predicting": "Predicting...",
+    "saveTransaction": "Save Transaction"
   }
 }

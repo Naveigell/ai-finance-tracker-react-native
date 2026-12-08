@@ -1,11 +1,11 @@
-import {StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
+import {StatusBar, StyleSheet, Text, useColorScheme, View, Animated, Easing} from 'react-native';
 import {SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import HomeScreen from './src/screens/HomeScreen';
 import AddTransactionScreen from './src/screens/AddTransactionScreen';
-import {useEffect, useState} from "react";
+import {useEffect, useState, useRef} from "react";
 import {initializeDatabase} from "./src/database/migrations.ts";
 import {seedCategories, seedTransactions} from "./src/database/seed.ts";
 import EditTransactionScreen from "./src/screens/EditTransactionScreen.tsx";
@@ -14,8 +14,110 @@ import SettingsScreen from "./src/screens/SettingsScreen.tsx";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import {tfidfModel} from "./src/ml/TfidfModel.ts";
 import './src/i18n';
+import {Colors} from "./src/styles/colors";
 
 const Stack = createNativeStackNavigator();
+
+function LoadingScreen() {
+    const scaleAnim = useRef(new Animated.Value(0)).current;
+    const rotateAnim = useRef(new Animated.Value(0)).current;
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+        const scaleAnimation = Animated.loop(
+            Animated.sequence([
+                Animated.timing(scaleAnim, {
+                    toValue: 1,
+                    duration: 1000,
+                    easing: Easing.inOut(Easing.quad),
+                    useNativeDriver: true,
+                }),
+                Animated.timing(scaleAnim, {
+                    toValue: 0,
+                    duration: 1000,
+                    easing: Easing.inOut(Easing.quad),
+                    useNativeDriver: true,
+                }),
+            ])
+        );
+
+        const rotateAnimation = Animated.loop(
+            Animated.timing(rotateAnim, {
+                toValue: 1,
+                duration: 2000,
+                easing: Easing.linear,
+                useNativeDriver: true,
+            })
+        );
+
+        const fadeAnimation = Animated.loop(
+            Animated.sequence([
+                Animated.timing(fadeAnim, {
+                    toValue: 1,
+                    duration: 800,
+                    easing: Easing.inOut(Easing.quad),
+                    useNativeDriver: true,
+                }),
+                Animated.timing(fadeAnim, {
+                    toValue: 0.3,
+                    duration: 800,
+                    easing: Easing.inOut(Easing.quad),
+                    useNativeDriver: true,
+                }),
+            ])
+        );
+
+        scaleAnimation.start();
+        rotateAnimation.start();
+        fadeAnimation.start();
+
+        return () => {
+            scaleAnimation.stop();
+            rotateAnimation.stop();
+            fadeAnimation.stop();
+        };
+    }, []);
+
+    const rotateInterpolate = rotateAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['0deg', '360deg'],
+    });
+
+    return (
+        <View style={styles.loadingContainer}>
+            <View style={styles.loadingContent}>
+                <Animated.View
+                    style={[
+                        styles.spinnerContainer,
+                        {
+                            transform: [{ rotate: rotateInterpolate }],
+                        },
+                    ]}
+                >
+                    <Animated.View
+                        style={[
+                            styles.spinnerRing,
+                            {
+                                transform: [{ scale: scaleAnim }],
+                                opacity: fadeAnim,
+                            },
+                        ]}
+                    />
+                </Animated.View>
+                <Animated.Text
+                    style={[
+                        styles.loadingText,
+                        { opacity: fadeAnim },
+                    ]}
+                >
+                    💰
+                </Animated.Text>
+                <Text style={styles.appName}>AI Finance Tracker</Text>
+                <Text style={styles.loadingSubtext}>Loading your financial data...</Text>
+            </View>
+        </View>
+    );
+}
 
 function App() {
     const isDarkMode = useColorScheme() === 'dark';
@@ -59,11 +161,7 @@ function AppContent() {
     }, []);
 
     if (!isDbReady) {
-        return (
-            <View style={[styles.container, styles.centered]}>
-                <Text>Loading...</Text>
-            </View>
-        );
+        return <LoadingScreen />;
     }
 
     return (
@@ -87,6 +185,45 @@ const styles = StyleSheet.create({
     centered: {
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    loadingContainer: {
+        flex: 1,
+        backgroundColor: Colors.background,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    loadingContent: {
+        alignItems: 'center',
+    },
+    spinnerContainer: {
+        width: 120,
+        height: 120,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    spinnerRing: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        borderWidth: 4,
+        borderColor: Colors.primary,
+        borderTopColor: 'transparent',
+        borderRightColor: 'transparent',
+    },
+    loadingText: {
+        fontSize: 48,
+        marginBottom: 10,
+    },
+    appName: {
+        fontSize: 24,
+        fontWeight: '700',
+        color: Colors.text,
+        marginBottom: 8,
+    },
+    loadingSubtext: {
+        fontSize: 14,
+        color: Colors.textSecondary || '#969BA3',
     },
 });
 
