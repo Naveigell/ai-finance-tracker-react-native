@@ -102,6 +102,9 @@
     "selectDate": "Select Date",
     "noTransactionsFound": "No transactions found",
     "noTransactionsMatch": "No transaction matches \"{{search}}\"",
-    "youHaveNoTransactions": "You have no transactions yet"
+    "youHaveNoTransactions": "You have no transactions yet",
+    "totalIncome": "Total Income",
+    "totalExpense": "Total Expense",
+    "netBalance": "Net Balance"
   }
 }

@@ -275,6 +275,16 @@ const TransactionsScreen = () => {
         return matchesSearch && matchesStartDate && matchesEndDate;
     });
 
+    const totalIncome = filteredTransactions
+        .filter(t => t.amount > 0)
+        .reduce((sum, t) => sum + t.amount, 0);
+
+    const totalExpense = filteredTransactions
+        .filter(t => t.amount < 0)
+        .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+
+    const netBalance = totalIncome - totalExpense;
+
     const setPresetRange = (preset: string) => {
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -547,6 +557,41 @@ const TransactionsScreen = () => {
                                 : t('youHaveNoTransactions')}
                         </Text>
                     </View>
+                }
+                ListFooterComponent={
+                    filteredTransactions.length > 0 ? (
+                        <View style={styles.summaryContainer}>
+                            <View style={styles.summaryRow}>
+                                <Text style={styles.summaryLabel}>
+                                    {t('totalIncome')}
+                                </Text>
+                                <Text style={[styles.summaryValue, styles.incomeText]}>
+                                    +{formatCurrency(totalIncome)}
+                                </Text>
+                            </View>
+                            <View style={styles.summaryRow}>
+                                <Text style={styles.summaryLabel}>
+                                    {t('totalExpense')}
+                                </Text>
+                                <Text style={[styles.summaryValue, styles.expenseText]}>
+                                    -{formatCurrency(totalExpense)}
+                                </Text>
+                            </View>
+                            <View style={[styles.summaryRow, styles.summaryRowBorder]}>
+                                <Text style={[styles.summaryLabel, styles.summaryLabelBold]}>
+                                    {t('netBalance')}
+                                </Text>
+                                <Text style={[
+                                    styles.summaryValue,
+                                    styles.summaryValueBold,
+                                    netBalance >= 0 ? styles.incomeText : styles.expenseText,
+                                ]}>
+                                    {netBalance >= 0 ? '+' : '-'}
+                                    {formatCurrency(netBalance)}
+                                </Text>
+                            </View>
+                        </View>
+                    ) : null
                 }
             />
 
@@ -1197,6 +1242,49 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: 14,
         fontWeight: '600',
+    },
+
+    /* Summary Footer */
+
+    summaryContainer: {
+        backgroundColor: Colors.surface,
+        borderRadius: 16,
+        padding: 16,
+        marginTop: 12,
+    },
+
+    summaryRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: 8,
+    },
+
+    summaryRowBorder: {
+        borderTopWidth: 1,
+        borderTopColor: '#F0F1F3',
+        marginTop: 4,
+        paddingTop: 12,
+    },
+
+    summaryLabel: {
+        fontSize: 13,
+        color: '#969BA3',
+        fontWeight: '500',
+    },
+
+    summaryLabelBold: {
+        color: '#17191C',
+        fontWeight: '700',
+    },
+
+    summaryValue: {
+        fontSize: 14,
+        fontWeight: '600',
+    },
+
+    summaryValueBold: {
+        fontSize: 16,
     },
 });
 

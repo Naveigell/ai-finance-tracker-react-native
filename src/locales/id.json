@@ -102,6 +102,9 @@
     "selectDate": "Pilih Tanggal",
     "noTransactionsFound": "Tidak ada transaksi ditemukan",
     "noTransactionsMatch": "Tidak ada transaksi yang cocok dengan \"{{search}}\"",
-    "youHaveNoTransactions": "Anda belum memiliki transaksi"
+    "youHaveNoTransactions": "Anda belum memiliki transaksi",
+    "totalIncome": "Total Pemasukan",
+    "totalExpense": "Total Pengeluaran",
+    "netBalance": "Saldo Bersih"
   }
 }
