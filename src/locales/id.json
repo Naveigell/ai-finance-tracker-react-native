@@ -99,6 +99,8 @@
     "lastMonth": "Bulan Lalu",
     "last7Days": "7 Hari Terakhir",
     "last30Days": "30 Hari Terakhir",
+    "today": "Hari Ini",
+    "calendar": "Kalender",
     "selectDate": "Pilih Tanggal",
     "noTransactionsFound": "Tidak ada transaksi ditemukan",
     "noTransactionsMatch": "Tidak ada transaksi yang cocok dengan \"{{search}}\"",

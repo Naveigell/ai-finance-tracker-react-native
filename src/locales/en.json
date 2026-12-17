@@ -99,6 +99,8 @@
     "lastMonth": "Last Month",
     "last7Days": "Last 7 Days",
     "last30Days": "Last 30 Days",
+    "today": "Today",
+    "calendar": "Calendar",
     "selectDate": "Select Date",
     "noTransactionsFound": "No transactions found",
     "noTransactionsMatch": "No transaction matches \"{{search}}\"",

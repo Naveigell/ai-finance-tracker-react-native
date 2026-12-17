@@ -269,8 +269,13 @@ const TransactionsScreen = () => {
         }
 
         const transactionDate = new Date(transaction.transactionDate);
-        const matchesStartDate = !startDate || transactionDate >= startDate;
-        const matchesEndDate = !endDate || transactionDate <= endDate;
+        const normalizeDate = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const normalizedTransactionDate = normalizeDate(transactionDate);
+        const normalizedStartDate = startDate ? normalizeDate(startDate) : null;
+        const normalizedEndDate = endDate ? normalizeDate(endDate) : null;
+
+        const matchesStartDate = !normalizedStartDate || normalizedTransactionDate >= normalizedStartDate;
+        const matchesEndDate = !normalizedEndDate || normalizedTransactionDate <= normalizedEndDate;
 
         return matchesSearch && matchesStartDate && matchesEndDate;
     });
@@ -293,6 +298,10 @@ const TransactionsScreen = () => {
             case 'allTime':
                 setStartDate(null);
                 setEndDate(null);
+                break;
+            case 'today':
+                setStartDate(today);
+                setEndDate(today);
                 break;
             case 'thisMonth':
                 setStartDate(new Date(now.getFullYear(), now.getMonth(), 1));
@@ -343,6 +352,10 @@ const TransactionsScreen = () => {
             // Calculate day difference
             const dayDiff = Math.round((actualEnd.getTime() - actualStart.getTime()) / (1000 * 60 * 60 * 24));
 
+            // Check today
+            if (actualStart.getTime() === today.getTime() && actualEnd.getTime() === today.getTime()) {
+                return 'today';
+            }
             // Check this month
             if (actualStart.getTime() === thisMonthStart.getTime() &&
                 actualEnd.getTime() === thisMonthEnd.getTime()) {
@@ -498,20 +511,29 @@ const TransactionsScreen = () => {
                     {t('transactions')}
                 </Text>
 
-                <TouchableOpacity
-                    style={[
-                        styles.filterButton,
-                        (startDate || endDate) && styles.filterButtonActive,
-                    ]}
-                    onPress={() => setFilterModalVisible(true)}
-                >
-                    <Text style={[
-                        styles.filterButtonText,
-                        (startDate || endDate) && styles.filterButtonTextActive,
-                    ]}>
-                        {t('filter')}
-                    </Text>
-                </TouchableOpacity>
+                <View style={styles.headerButtons}>
+                    <TouchableOpacity
+                        style={styles.calendarButton}
+                        onPress={() => navigation.navigate('Calendar')}
+                    >
+                        <Text style={styles.calendarButtonText}>📅</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={[
+                            styles.filterButton,
+                            (startDate || endDate) && styles.filterButtonActive,
+                        ]}
+                        onPress={() => setFilterModalVisible(true)}
+                    >
+                        <Text style={[
+                            styles.filterButtonText,
+                            (startDate || endDate) && styles.filterButtonTextActive,
+                        ]}>
+                            {t('filter')}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
             </View>
 
             {/* Search */}
@@ -691,7 +713,7 @@ const TransactionsScreen = () => {
                                 {t('filter')}
                             </Text>
                             <View style={styles.presetButtons}>
-                                {['allTime', 'thisMonth', 'lastMonth', 'last7Days', 'last30Days'].map(preset => (
+                                {['allTime', 'today', 'thisMonth', 'lastMonth', 'last7Days', 'last30Days'].map(preset => (
                                     <TouchableOpacity
                                         key={preset}
                                         style={[
@@ -830,6 +852,24 @@ const styles = StyleSheet.create({
 
     headerSpacer: {
         width: 40,
+    },
+
+    headerButtons: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+
+    calendarButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: '#F1F2F4',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    calendarButtonText: {
+        fontSize: 18,
     },
 
     filterButton: {

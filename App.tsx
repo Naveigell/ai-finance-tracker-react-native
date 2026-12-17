@@ -11,6 +11,7 @@ import {seedCategories, seedTransactions} from "./src/database/seed.ts";
 import EditTransactionScreen from "./src/screens/EditTransactionScreen.tsx";
 import TransactionsScreen from "./src/screens/TransactionsScreen.tsx";
 import SettingsScreen from "./src/screens/SettingsScreen.tsx";
+import CalendarScreen from "./src/screens/CalendarScreen.tsx";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import {tfidfModel} from "./src/ml/TfidfModel.ts";
 import './src/i18n';
@@ -173,6 +174,7 @@ function AppContent() {
             <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
             <Stack.Screen name="EditTransaction" component={EditTransactionScreen} />
             <Stack.Screen name="Transactions" component={TransactionsScreen} />
+            <Stack.Screen name="Calendar" component={CalendarScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
         </Stack.Navigator>
     );
