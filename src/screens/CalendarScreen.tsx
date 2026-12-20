@@ -24,6 +24,15 @@ interface DailyData {
     expense: number;
 }
 
+interface Transaction {
+    id: number;
+    description: string;
+    amount: number;
+    category: string;
+    category_type: string;
+    transaction_date: string;
+}
+
 const CalendarScreen = () => {
     const navigation = useNavigation<any>();
     const {t} = useTranslation();
@@ -31,6 +40,7 @@ const CalendarScreen = () => {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [dailyData, setDailyData] = useState<Record<string, DailyData>>({});
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
+    const [selectedDateTransactions, setSelectedDateTransactions] = useState<Transaction[]>([]);
 
     useFocusEffect(
         useCallback(() => {
@@ -106,6 +116,44 @@ const CalendarScreen = () => {
         newDate.setMonth(newDate.getMonth() + direction);
         setCurrentDate(newDate);
         setSelectedDate(null);
+        setSelectedDateTransactions([]);
+    };
+
+    const fetchTransactionsForDate = async (date: string) => {
+        try {
+            const startDate = new Date(date);
+            startDate.setHours(0, 0, 0, 0);
+            const endDate = new Date(date);
+            endDate.setHours(23, 59, 59, 999);
+
+            const result = await db.execute(`
+                SELECT
+                    t.id,
+                    t.description,
+                    t.amount,
+                    t.transaction_date,
+                    c.name AS category,
+                    ct.name AS category_type
+                FROM transactions t
+                JOIN categories c ON t.category_id = c.id
+                JOIN category_types ct ON c.category_type_id = ct.id
+                WHERE t.transaction_date >= ? AND t.transaction_date <= ?
+                ORDER BY t.transaction_date DESC
+            `, [startDate.toISOString(), endDate.toISOString()]);
+
+            const transactions: Transaction[] = (result.rows || []).map((row: any) => ({
+                id: Number(row.id),
+                description: row.description,
+                amount: Number(row.amount),
+                category: row.category,
+                category_type: row.category_type,
+                transaction_date: row.transaction_date,
+            }));
+
+            setSelectedDateTransactions(transactions);
+        } catch (error) {
+            console.error('Error fetching transactions for date:', error);
+        }
     };
 
     const renderCalendar = () => {
@@ -146,7 +194,10 @@ const CalendarScreen = () => {
                         isSelected && styles.dayCellSelected,
                         isToday && styles.dayCellToday,
                     ]}
-                    onPress={() => setSelectedDate(dateKey)}
+                    onPress={() => {
+                        setSelectedDate(dateKey);
+                        fetchTransactionsForDate(dateKey);
+                    }}
                 >
                     <Text style={[
                         styles.dayNumber,
@@ -219,6 +270,43 @@ const CalendarScreen = () => {
                         {formatCurrency(data.income - data.expense)}
                     </Text>
                 </View>
+
+                {/* Transaction List */}
+                {selectedDateTransactions.length > 0 && (
+                    <View style={styles.transactionListContainer}>
+                        <Text style={styles.transactionListHeader}>{t('transactions')}</Text>
+                        {selectedDateTransactions.map((transaction) => {
+                            const isIncome = transaction.category_type === CategoryTypeHelper.label(CategoryType.INCOME);
+                            const transactionDate = new Date(transaction.transaction_date);
+                            const formattedTime = transactionDate.toLocaleTimeString('id-ID', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                            });
+
+                            return (
+                                <TouchableOpacity
+                                    key={transaction.id}
+                                    style={styles.transactionListItem}
+                                    onPress={() => navigation.navigate('EditTransaction', {transaction})}
+                                >
+                                    <View style={styles.transactionListInfo}>
+                                        <Text style={styles.transactionListTitle}>{transaction.description}</Text>
+                                        <Text style={styles.transactionListMeta}>
+                                            {transaction.category} • {formattedTime}
+                                        </Text>
+                                    </View>
+                                    <Text style={[
+                                        styles.transactionListAmount,
+                                        isIncome ? styles.incomeText : styles.expenseText,
+                                    ]}>
+                                        {isIncome ? '+' : '-'}
+                                        {formatCurrency(transaction.amount)}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
+                )}
             </View>
         );
     };
@@ -521,6 +609,50 @@ const styles = StyleSheet.create({
 
     expenseText: {
         color: Colors.expense,
+    },
+
+    /* Transaction List */
+    transactionListContainer: {
+        marginTop: 16,
+        paddingTop: 16,
+        borderTopWidth: 1,
+        borderTopColor: '#F0F1F3',
+    },
+
+    transactionListHeader: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#17191C',
+        marginBottom: 12,
+    },
+
+    transactionListItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F1F3',
+    },
+
+    transactionListInfo: {
+        flex: 1,
+    },
+
+    transactionListTitle: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#17191C',
+    },
+
+    transactionListMeta: {
+        fontSize: 11,
+        color: '#969BA3',
+        marginTop: 2,
+    },
+
+    transactionListAmount: {
+        fontSize: 13,
+        fontWeight: '600',
     },
 });
 

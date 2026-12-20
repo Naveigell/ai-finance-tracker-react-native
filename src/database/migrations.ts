@@ -77,5 +77,17 @@ export const initializeDatabase = async () => {
         );
     `);
 
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS spending_limits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            daily_limit REAL,
+            monthly_limit REAL,
+            daily_limit_enabled INTEGER DEFAULT 0,
+            monthly_limit_enabled INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+    `);
+
     console.log('Database initialized');
 };

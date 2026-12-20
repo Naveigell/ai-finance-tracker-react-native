@@ -20,16 +20,24 @@ import {useFocusEffect, useNavigation} from "@react-navigation/native";
 import Header from "../components/Header.tsx";
 import {CategoryType, CategoryTypeHelper} from "../enums/category_type.ts";
 import {useTranslation} from 'react-i18next';
+import {spendingLimitRepository} from "../database/repository/spendingLimitRepository";
+import LimitSettings from "../components/LimitSettings.tsx";
 
 const HomeScreen = () => {
   const {t} = useTranslation();
   const [transactions, setTransactions] = useState<any[]>([]);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const [showLimitSettings, setShowLimitSettings] = useState(false);
+  const [dailyWarning, setDailyWarning] = useState<string | null>(null);
+  const [monthlyWarning, setMonthlyWarning] = useState<string | null>(null);
+  const [showDailyWarning, setShowDailyWarning] = useState(true);
+  const [showMonthlyWarning, setShowMonthlyWarning] = useState(true);
 
   useFocusEffect(
       useCallback(() => {
         fetchTransactions();
+        checkLimits();
       }, []),
   );
 
@@ -180,6 +188,36 @@ const HomeScreen = () => {
     return `Rp ${Math.abs(amount).toLocaleString('id-ID')}`;
   };
 
+  const checkLimits = async () => {
+    const limit = await spendingLimitRepository.getSpendingLimit();
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth();
+
+    // Check daily limit
+    if (limit.daily_limit_enabled && limit.daily_limit) {
+      const dailyExpense = await spendingLimitRepository.getDailyExpense(todayStr);
+      if (dailyExpense > limit.daily_limit) {
+        setDailyWarning(`${t('youHaveExceededDailyLimit')} Rp ${limit.daily_limit.toLocaleString('id-ID')}`);
+        setShowDailyWarning(true);
+      } else {
+        setDailyWarning(null);
+      }
+    }
+
+    // Check monthly limit
+    if (limit.monthly_limit_enabled && limit.monthly_limit) {
+      const monthlyExpense = await spendingLimitRepository.getMonthlyExpense(currentYear, currentMonth);
+      if (monthlyExpense > limit.monthly_limit) {
+        setMonthlyWarning(`${t('youHaveExceededMonthlyLimit')} Rp ${limit.monthly_limit.toLocaleString('id-ID')}`);
+        setShowMonthlyWarning(true);
+      } else {
+        setMonthlyWarning(null);
+      }
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar
@@ -193,10 +231,42 @@ const HomeScreen = () => {
         {/* Header */}
         <Header/>
 
+        {/* Limit Warnings */}
+        {dailyWarning && showDailyWarning && (
+          <View style={styles.warningBanner}>
+            <View style={styles.warningContent}>
+              <Text style={styles.warningIcon}>⚠️</Text>
+              <Text style={styles.warningText}>{dailyWarning}</Text>
+            </View>
+            <TouchableOpacity onPress={() => setShowDailyWarning(false)}>
+              <Text style={styles.warningClose}>✕</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        {monthlyWarning && showMonthlyWarning && (
+          <View style={styles.warningBanner}>
+            <View style={styles.warningContent}>
+              <Text style={styles.warningIcon}>⚠️</Text>
+              <Text style={styles.warningText}>{monthlyWarning}</Text>
+            </View>
+            <TouchableOpacity onPress={() => setShowMonthlyWarning(false)}>
+              <Text style={styles.warningClose}>✕</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         <BalanceCard/>
 
         {/* Quick Actions */}
         <QuickActions/>
+
+        {/* Limit Settings Button */}
+        <TouchableOpacity
+          style={styles.limitSettingsButton}
+          onPress={() => setShowLimitSettings(true)}
+        >
+          <Text style={styles.limitSettingsButtonText}>{t('limitSettings')}</Text>
+        </TouchableOpacity>
 
         {/* Budget */}
         {/*<MonthlyBudget/>*/}
@@ -281,6 +351,13 @@ const HomeScreen = () => {
 
       {/* Bottom Navigation */}
       <AppNavigator/>
+
+      {/* Limit Settings Modal */}
+      <LimitSettings
+        visible={showLimitSettings}
+        onClose={() => setShowLimitSettings(false)}
+        onSave={() => checkLimits()}
+      />
 
     </SafeAreaView>
   );
@@ -411,6 +488,57 @@ const styles = StyleSheet.create({
     color: '#969BA3',
     textAlign: 'center',
     paddingHorizontal: 20,
+  },
+
+  /* Warning Banner */
+  warningBanner: {
+    backgroundColor: '#FFF3E0',
+    marginHorizontal: 20,
+    marginBottom: 15,
+    padding: 12,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#FFB74D',
+  },
+  warningContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  warningIcon: {
+    fontSize: 16,
+    marginRight: 8,
+  },
+  warningText: {
+    fontSize: 13,
+    color: '#E65100',
+    flex: 1,
+  },
+  warningClose: {
+    fontSize: 18,
+    color: '#E65100',
+    marginLeft: 8,
+    fontWeight: '600',
+  },
+
+  /* Limit Settings Button */
+  limitSettingsButton: {
+    backgroundColor: Colors.surface,
+    marginHorizontal: 20,
+    marginBottom: 15,
+    padding: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  limitSettingsButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#17191C',
   },
 });
 

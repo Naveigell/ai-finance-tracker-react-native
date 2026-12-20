@@ -107,6 +107,18 @@
     "youHaveNoTransactions": "You have no transactions yet",
     "totalIncome": "Total Income",
     "totalExpense": "Total Expense",
-    "netBalance": "Net Balance"
+    "netBalance": "Net Balance",
+    "dailyLimit": "Daily Limit",
+    "monthlyLimit": "Monthly Limit",
+    "limitSettings": "Limit Settings",
+    "setDailyLimit": "Set Daily Limit",
+    "setMonthlyLimit": "Set Monthly Limit",
+    "enableDailyLimit": "Enable Daily Limit",
+    "enableMonthlyLimit": "Enable Monthly Limit",
+    "dailyLimitWarning": "Daily limit exceeded",
+    "monthlyLimitWarning": "Monthly limit exceeded",
+    "youHaveExceededDailyLimit": "You have exceeded your daily expense limit of",
+    "youHaveExceededMonthlyLimit": "You have exceeded your monthly expense limit of",
+    "close": "Close"
   }
 }

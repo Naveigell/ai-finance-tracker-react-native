@@ -107,6 +107,18 @@
     "youHaveNoTransactions": "Anda belum memiliki transaksi",
     "totalIncome": "Total Pemasukan",
     "totalExpense": "Total Pengeluaran",
-    "netBalance": "Saldo Bersih"
+    "netBalance": "Saldo Bersih",
+    "dailyLimit": "Batas Harian",
+    "monthlyLimit": "Batas Bulanan",
+    "limitSettings": "Pengaturan Batas Keuangan",
+    "setDailyLimit": "Atur Batas Harian",
+    "setMonthlyLimit": "Atur Batas Bulanan",
+    "enableDailyLimit": "Aktifkan Batas Harian",
+    "enableMonthlyLimit": "Aktifkan Batas Bulanan",
+    "dailyLimitWarning": "Batas harian terlampaui",
+    "monthlyLimitWarning": "Batas bulanan terlampaui",
+    "youHaveExceededDailyLimit": "Anda telah melebihi batas pengeluaran harian Anda sebesar",
+    "youHaveExceededMonthlyLimit": "Anda telah melebihi batas pengeluaran bulanan Anda sebesar",
+    "close": "Tutup"
   }
 }
